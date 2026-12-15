@@ -103,24 +103,25 @@ Plain English works too: _"review-loop OWNER/REPO#12, Gemini reviews, Claude Son
 
 Options apply to one run. To change the defaults, see [Settings](#settings).
 
-| Option                | Default                         | What it does                                                                                                |
-| --------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `--reviewer PROVIDER` | `chatgpt`                       | Who reviews: any provider below.                                                                            |
-| `--reviewer-model M`  | the provider's default          | The reviewing model. A model alone also picks its provider.                                                 |
-| `--reviewer-effort L` | `high`                          | The reviewer's reasoning effort: `low`, `medium`, `high`, `xhigh` (Claude also `max`; others `minimal`).    |
-| `--coder PROVIDER`    | `claude`                        | Who fixes: any provider below.                                                                              |
-| `--coder-model M`     | Claude: this session's model    | The fixing model. Claude takes `opus`, `sonnet`, `haiku`, `fable` or a full ID.                             |
-| `--coder-effort L`    | `high` (Claude: this session's) | The coder's reasoning effort.                                                                               |
-| `--max-rounds N`      | `10`                            | Reviews per PR before a human takes over. A round is one review plus, if needed, one fix.                   |
-| `--review-only`       | off                             | One review per PR and no fixing.                                                                            |
-| `--dry-run`           | off                             | Review, but post, push and label nothing. Shows what would be posted. Implies `--review-only`.              |
-| `--rereview`          | off                             | Start a fresh loop on PRs already approved or handed to a human.                                            |
-| `--include-drafts`    | off                             | Include draft PRs.                                                                                          |
-| `--author LOGIN`      | all                             | Only PRs by this author.                                                                                    |
-| `--review-requested`  | off                             | Only PRs that request your review.                                                                          |
-| `--limit N`           | `200`                           | At most N PRs in the queue.                                                                                 |
-| `--parallel N`        | `5`                             | PRs worked on at once.                                                                                      |
-| `--outdated MODE`     | `changed`                       | Check npm packages and GitHub Actions for newer versions: `changed`, `all` or `off`. Never blocks approval. |
+| Option                 | Default                         | What it does                                                                                                |
+| ---------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `--reviewer PROVIDER`  | `chatgpt`                       | Who reviews: any provider below.                                                                            |
+| `--reviewer-model M`   | the provider's default          | The reviewing model. A model alone also picks its provider.                                                 |
+| `--reviewer-effort L`  | `high`                          | The reviewer's reasoning effort: `low`, `medium`, `high`, `xhigh` (Claude also `max`; others `minimal`).    |
+| `--coder PROVIDER`     | `claude`                        | Who fixes: any provider below.                                                                              |
+| `--coder-model M`      | Claude: this session's model    | The fixing model. Claude takes `opus`, `sonnet`, `haiku`, `fable` or a full ID.                             |
+| `--coder-effort L`     | `high` (Claude: this session's) | The coder's reasoning effort.                                                                               |
+| `--max-rounds N`       | `10`                            | Reviews per PR before a human takes over. A round is one review plus, if needed, one fix.                   |
+| `--review-only`        | off                             | One review per PR and no fixing.                                                                            |
+| `--dry-run`            | off                             | Review, but post, push and label nothing. Shows what would be posted. Implies `--review-only`.              |
+| `--rereview`           | off                             | Start a fresh loop on PRs already approved (by the loop or on GitHub) or handed to a human.                 |
+| `--include-drafts`     | off                             | Include draft PRs.                                                                                          |
+| `--include-dependabot` | off                             | Include PRs by `dependabot[bot]`, which are skipped by default.                                             |
+| `--author LOGIN`       | all                             | Only PRs by this author.                                                                                    |
+| `--review-requested`   | off                             | Only PRs that request your review.                                                                          |
+| `--limit N`            | `200`                           | At most N PRs in the queue.                                                                                 |
+| `--parallel N`         | `5`                             | PRs worked on at once.                                                                                      |
+| `--outdated MODE`      | `changed`                       | Check npm packages and GitHub Actions for newer versions: `changed`, `all` or `off`. Never blocks approval. |
 
 ## AI providers
 
@@ -162,7 +163,8 @@ Settings live in the **`env` block of `~/.claude/settings.json`**, beside Claude
     "REVIEW_LOOP_CODER_EFFORT": "",
     "REVIEW_LOOP_MAX_ROUNDS": "10",
     "REVIEW_LOOP_PARALLEL": "5",
-    "REVIEW_LOOP_OUTDATED": "changed"
+    "REVIEW_LOOP_OUTDATED": "changed",
+    "REVIEW_LOOP_INCLUDE_DEPENDABOT": "false"
   }
 }
 ```
@@ -181,6 +183,7 @@ Run `/review-loop config` with what to change, or ask in plain English ("set the
 /review-loop config --reviewer-effort xhigh --max-rounds 6
 /review-loop config --url http://localhost:3045                   # AI Office elsewhere
 /review-loop config --outdated all                                # check every package.json and workflow
+/review-loop config --include-dependabot true                    # review Dependabot's PRs too
 /review-loop config --coder-model default --coder-effort default  # back to the defaults
 /review-loop config                                               # show what's saved
 ```
@@ -219,26 +222,27 @@ The reviewer works the same way with `REVIEW_LOOP_REVIEWER_MODEL` and `REVIEW_LO
 
 ### Every variable
 
-| Variable                      | Default                                                                             | Meaning                                                                                                                                                                              |
-| ----------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `AI_OFFICE_GATEWAY_KEY`       | Claude Code's `ANTHROPIC_AUTH_TOKEN`, if it's a Gateway Key                         | An Owner-tool Gateway Key (`aio_gk_…`) from AI Office → AI Settings → Gateway Keys.                                                                                                  |
-| `AI_OFFICE_URL`               | Claude Code's `ANTHROPIC_BASE_URL` if it's AI Office, else `https://ai-office.home` | AI Office's address, without `/v1` (e.g. `http://localhost:3045` for a local `pnpm dev`).                                                                                            |
-| `REVIEW_LOOP_REVIEWER`        | `chatgpt`                                                                           | Who reviews.                                                                                                                                                                         |
-| `REVIEW_LOOP_REVIEWER_MODEL`  | the provider's default                                                              | The reviewing model.                                                                                                                                                                 |
-| `REVIEW_LOOP_REVIEWER_EFFORT` | `high`                                                                              | The reviewer's effort.                                                                                                                                                               |
-| `REVIEW_LOOP_CODER`           | `claude`                                                                            | Who fixes.                                                                                                                                                                           |
-| `REVIEW_LOOP_CODER_MODEL`     | Claude: this session's; others: the provider's default                              | The fixing model.                                                                                                                                                                    |
-| `REVIEW_LOOP_CODER_EFFORT`    | `high` (Claude: this session's)                                                     | The coder's effort.                                                                                                                                                                  |
-| `REVIEW_LOOP_MAX_ROUNDS`      | `10`                                                                                | Reviews per PR before a human takes over.                                                                                                                                            |
-| `REVIEW_LOOP_PARALLEL`        | `5`                                                                                 | PRs worked on at once.                                                                                                                                                               |
-| `REVIEW_LOOP_OUTDATED`        | `changed`                                                                           | Which files the version check reads: `changed` (the PR's), `all` or `off`.                                                                                                           |
-| `REVIEW_LOOP_NPM_REGISTRY`    | `https://registry.npmjs.org`                                                        | The npm registry the version check asks.                                                                                                                                             |
-| `REVIEW_LOOP_WORKDIR`         | `$TMPDIR/review-loop`                                                               | Where PR branches are cloned to fix them (one folder per PR, reused between rounds).                                                                                                 |
-| `REVIEW_LOOP_ENV_FILE`        | `~/.config/review-loop/env`                                                         | An optional settings file of `KEY=VALUE` lines.                                                                                                                                      |
-| `REVIEWER_GH_TOKEN`           | your `gh` login                                                                     | Post reviews as another GitHub account. GitHub won't let you approve your own PRs, so without it the verdict on your own PRs posts as a comment. The loop still follows the verdict. |
-| `CODEX_BIN`                   | `codex`                                                                             | Path to the Codex CLI.                                                                                                                                                               |
-| `CLAUDE_BIN`                  | `claude`                                                                            | Path to Claude Code, for a Claude reviewer.                                                                                                                                          |
-| `GH_HOST`                     | `github.com`                                                                        | The GitHub host when the target isn't a URL.                                                                                                                                         |
+| Variable                         | Default                                                                             | Meaning                                                                                                                                                                              |
+| -------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `AI_OFFICE_GATEWAY_KEY`          | Claude Code's `ANTHROPIC_AUTH_TOKEN`, if it's a Gateway Key                         | An Owner-tool Gateway Key (`aio_gk_…`) from AI Office → AI Settings → Gateway Keys.                                                                                                  |
+| `AI_OFFICE_URL`                  | Claude Code's `ANTHROPIC_BASE_URL` if it's AI Office, else `https://ai-office.home` | AI Office's address, without `/v1` (e.g. `http://localhost:3045` for a local `pnpm dev`).                                                                                            |
+| `REVIEW_LOOP_REVIEWER`           | `chatgpt`                                                                           | Who reviews.                                                                                                                                                                         |
+| `REVIEW_LOOP_REVIEWER_MODEL`     | the provider's default                                                              | The reviewing model.                                                                                                                                                                 |
+| `REVIEW_LOOP_REVIEWER_EFFORT`    | `high`                                                                              | The reviewer's effort.                                                                                                                                                               |
+| `REVIEW_LOOP_CODER`              | `claude`                                                                            | Who fixes.                                                                                                                                                                           |
+| `REVIEW_LOOP_CODER_MODEL`        | Claude: this session's; others: the provider's default                              | The fixing model.                                                                                                                                                                    |
+| `REVIEW_LOOP_CODER_EFFORT`       | `high` (Claude: this session's)                                                     | The coder's effort.                                                                                                                                                                  |
+| `REVIEW_LOOP_MAX_ROUNDS`         | `10`                                                                                | Reviews per PR before a human takes over.                                                                                                                                            |
+| `REVIEW_LOOP_PARALLEL`           | `5`                                                                                 | PRs worked on at once.                                                                                                                                                               |
+| `REVIEW_LOOP_OUTDATED`           | `changed`                                                                           | Which files the version check reads: `changed` (the PR's), `all` or `off`.                                                                                                           |
+| `REVIEW_LOOP_INCLUDE_DEPENDABOT` | `false`                                                                             | `true` reviews PRs by `dependabot[bot]` too, as `--include-dependabot` does.                                                                                                         |
+| `REVIEW_LOOP_NPM_REGISTRY`       | `https://registry.npmjs.org`                                                        | The npm registry the version check asks.                                                                                                                                             |
+| `REVIEW_LOOP_WORKDIR`            | `$TMPDIR/review-loop`                                                               | Where PR branches are cloned to fix them (one folder per PR, reused between rounds).                                                                                                 |
+| `REVIEW_LOOP_ENV_FILE`           | `~/.config/review-loop/env`                                                         | An optional settings file of `KEY=VALUE` lines.                                                                                                                                      |
+| `REVIEWER_GH_TOKEN`              | your `gh` login                                                                     | Post reviews as another GitHub account. GitHub won't let you approve your own PRs, so without it the verdict on your own PRs posts as a comment. The loop still follows the verdict. |
+| `CODEX_BIN`                      | `codex`                                                                             | Path to the Codex CLI.                                                                                                                                                               |
+| `CLAUDE_BIN`                     | `claude`                                                                            | Path to Claude Code, for a Claude reviewer.                                                                                                                                          |
+| `GH_HOST`                        | `github.com`                                                                        | The GitHub host when the target isn't a URL.                                                                                                                                         |
 
 An empty value means the default. Settings are looked up in this order, and the first one found wins:
 
@@ -252,7 +256,7 @@ A provider given as an option outranks a saved model from another provider. With
 
 ## How it works
 
-1. **Queue.** The skill lists the target's open PRs. It skips ones the loop has already approved or handed to a human, unless you pass `--rereview`.
+1. **Queue.** The skill lists the target's open PRs. It skips ones the loop has already approved, ones GitHub already shows as approved by anyone, and ones handed to a human, unless you pass `--rereview`. It also skips drafts and PRs by `dependabot[bot]`, unless you pass `--include-drafts` or `--include-dependabot`.
 2. **Standards.** It reads the repo's own standards (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, CI workflows) into a short digest of blocking and nit rules.
 3. **Review.** The reviewer gets:
    - the diff (lockfiles and deleted files stubbed, and capped at 180k characters);
