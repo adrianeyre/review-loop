@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.0](https://github.com/adrianeyre/review-loop/compare/v1.0.0...v1.1.0) (2026-12-15)
+
+### Features
+
+* skip PRs already approved on GitHub and PRs by Dependabot ([7346a76](https://github.com/adrianeyre/review-loop/commit/7346a76eb6859b77e7f68f763836765e0d50ac65))
+
 ## 1.0.0 (2026-12-15)
 
 ### Features
