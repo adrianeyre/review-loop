@@ -1,0 +1,212 @@
+<!doctype html>
+<!--
+  The share image (og-image.png, 1200 by 630): what Slack, LinkedIn, X,
+  Facebook, Discord and iMessage show for a link to the site. render.mjs
+  takes a picture of this page. Text stays inside the centre 1080 by 560,
+  so no preview's crop cuts it.
+-->
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: "Inter";
+        font-weight: 100 900;
+        src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "JetBrains Mono";
+        font-weight: 100 800;
+        src: url("../fonts/jetbrains-mono-latin-wght-normal.woff2")
+          format("woff2");
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+      body {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr 450px;
+        gap: 48px;
+        align-items: center;
+        padding: 0 72px;
+        background:
+          radial-gradient(
+            700px 420px at 100% 0%,
+            rgb(45 212 191 / 22%),
+            transparent 70%
+          ),
+          radial-gradient(
+            600px 400px at 0% 100%,
+            rgb(3 105 161 / 26%),
+            transparent 70%
+          ),
+          #071214;
+        color: #e6f1f0;
+        font-family: "Inter", sans-serif;
+      }
+      body::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgb(190 240 235 / 6%) 1px, transparent 1px),
+          linear-gradient(90deg, rgb(190 240 235 / 6%) 1px, transparent 1px);
+        background-size: 48px 48px;
+        mask-image: radial-gradient(
+          ellipse 80% 80% at 40% 50%,
+          #000 30%,
+          transparent
+        );
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin-bottom: 36px;
+      }
+      .brand img {
+        width: 72px;
+        height: 72px;
+      }
+      .brand span {
+        font-size: 40px;
+        font-weight: 750;
+        letter-spacing: -0.02em;
+      }
+      h1 {
+        margin: 0 0 26px;
+        font-size: 60px;
+        line-height: 1.05;
+        font-weight: 780;
+        letter-spacing: -0.03em;
+      }
+      h1 em {
+        font-style: normal;
+        color: #5eead4;
+      }
+      p {
+        margin: 0;
+        color: #a5babc;
+        font-size: 25px;
+        line-height: 1.4;
+      }
+      .card {
+        position: relative;
+        display: grid;
+        gap: 14px;
+        padding: 26px;
+        border-radius: 22px;
+        background: #102022;
+        box-shadow:
+          0 0 0 1px rgb(190 240 235 / 12%),
+          0 30px 60px -12px rgb(0 0 0 / 60%);
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 40px 1fr;
+        gap: 14px;
+        align-items: center;
+      }
+      .avatar {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        font-weight: 700;
+        font-size: 18px;
+        color: #fff;
+      }
+      .r {
+        background: #0e7490;
+      }
+      .c {
+        background: #b45309;
+      }
+      .line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: #152a2d;
+        font-size: 18px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .line small {
+        margin-right: auto;
+        color: #93adb0;
+        font-weight: 500;
+        font-size: 15px;
+        font-family: "JetBrains Mono", monospace;
+      }
+      .pill {
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .changes {
+        background: #4c1414;
+        color: #fecaca;
+      }
+      .fixed {
+        background: #4a2a06;
+        color: #fde68a;
+      }
+      .approved {
+        background: #5eead4;
+        color: #042f2e;
+      }
+    </style>
+  </head>
+  <body>
+    <div>
+      <div class="brand">
+        <img src="icon.svg" alt="" />
+        <span>review-loop</span>
+      </div>
+      <h1>
+        One AI reviews.<br />Another fixes.<br /><em>Until it's approved.</em>
+      </h1>
+      <p>
+        A Claude Code skill for GitHub pull requests. ChatGPT, Claude or any
+        provider, through AI&nbsp;Office.
+      </p>
+    </div>
+    <div class="card" aria-hidden="true">
+      <div class="row">
+        <span class="avatar r">R</span>
+        <span class="line"
+          >Round 1 <small>reviewer</small
+          ><span class="pill changes">Changes requested</span></span
+        >
+      </div>
+      <div class="row">
+        <span class="avatar c">C</span>
+        <span class="line"
+          >Fixed in 3f9c2a1 <small>coder</small
+          ><span class="pill fixed">Pushed</span></span
+        >
+      </div>
+      <div class="row">
+        <span class="avatar r">R</span>
+        <span class="line"
+          >Round 2 <small>reviewer</small
+          ><span class="pill approved">Approved</span></span
+        >
+      </div>
+    </div>
+  </body>
+</html>

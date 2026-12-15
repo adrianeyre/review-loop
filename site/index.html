@@ -1,0 +1,1744 @@
+<!doctype html>
+<!--
+  The review-loop website. Its double-brace placeholders are filled in by
+  site/build.ts, which holds the addresses and the version and builds the
+  page with Vite; the fonts come from site/fonts/ and the icon from
+  site/public/. Everything reads without JavaScript: demos/main.tsx adds
+  the hero demo (a picture, aria-hidden, with its description beside it),
+  and script.mts the menu button and the copy buttons.
+-->
+<html lang="en-GB" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      document.documentElement.classList.replace("no-js", "js");
+    </script>
+    <!--
+      What search engines and link previews show. The title and description
+      stay under the lengths Google shows in full (60 and 160 characters).
+      The share image is 1200 by 630, which every preview (Open Graph, X,
+      LinkedIn, Slack, Discord, iMessage) crops cleanly; site/brand/
+      renders it and the icons.
+    -->
+    <title>review-loop: AI code review that fixes your pull requests</title>
+    <meta
+      name="description"
+      content="A Claude Code skill: an AI reviews your GitHub pull requests and another AI fixes them, round after round, until approved. ChatGPT, Claude or any model."
+    />
+    <meta
+      name="keywords"
+      content="AI code review, pull request review, GitHub, Claude Code skill, ChatGPT, Claude, Codex, automated code review, AI coding agent, review loop, AI Office"
+    />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta name="author" content="Adrian Eyre" />
+    <meta name="creator" content="Adrian Eyre" />
+    <meta name="generator" content="Vite" />
+    <meta name="application-name" content="review-loop" />
+    <meta name="apple-mobile-web-app-title" content="review-loop" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="theme-color"
+      content="#f7fafa"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#0b1213"
+      media="(prefers-color-scheme: dark)"
+    />
+    <meta name="msapplication-TileColor" content="#0f766e" />
+    <meta name="msapplication-config" content="browserconfig.xml" />
+    <link rel="canonical" href="{{SITE_URL}}/" />
+    <link rel="alternate" hreflang="en-GB" href="{{SITE_URL}}/" />
+    <link rel="alternate" hreflang="x-default" href="{{SITE_URL}}/" />
+    <link rel="sitemap" type="application/xml" href="sitemap.xml" />
+    <link rel="author" href="{{REPO_URL}}" />
+
+    <!-- Icons for every browser and device -->
+    <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="favicon-32x32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="favicon-16x16.png" type="image/png" sizes="16x16" />
+    <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="site.webmanifest" />
+
+    <!-- Open Graph: Facebook, LinkedIn, Slack, Discord, WhatsApp, iMessage -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="review-loop" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:url" content="{{SITE_URL}}/" />
+    <meta
+      property="og:title"
+      content="review-loop: one AI reviews your PR, another fixes it, until it's approved"
+    />
+    <meta
+      property="og:description"
+      content="A Claude Code skill: an AI reviewer and an AI coder take turns on your GitHub pull requests until it's approved, or a human takes over. ChatGPT and Claude by default, any model through AI Office."
+    />
+    <meta property="og:image" content="{{SITE_URL}}/og-image.png" />
+    <meta property="og:image:secure_url" content="{{SITE_URL}}/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="review-loop: one AI reviews, another fixes, until it's approved. A pull request's rounds: changes requested, fixed and pushed, approved."
+    />
+
+    <!-- X (Twitter) -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="review-loop: one AI reviews your PR, another fixes it, until it's approved"
+    />
+    <meta
+      name="twitter:description"
+      content="A Claude Code skill: an AI reviewer and an AI coder take turns on your GitHub pull requests until it's approved, or a human takes over."
+    />
+    <meta name="twitter:image" content="{{SITE_URL}}/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="review-loop: one AI reviews, another fixes, until it's approved."
+    />
+
+    <script type="application/ld+json">
+      {{STRUCTURED_DATA}}
+    </script>
+    <link
+      rel="preload"
+      href="fonts/inter-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./demos/main.tsx"></script>
+  </head>
+  <body>
+    <!-- Icons: Lucide (ISC), and the GitHub mark. -->
+    <svg
+      class="sprite"
+      aria-hidden="true"
+      focusable="false"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <symbol id="i-repeat" viewBox="0 0 24 24">
+        <path d="m17 2 4 4-4 4" />
+        <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+        <path d="m7 22-4-4 4-4" />
+        <path d="M21 13v1a4 4 0 0 1-4 4H3" />
+      </symbol>
+      <symbol id="i-network" viewBox="0 0 24 24">
+        <rect x="16" y="16" width="6" height="6" rx="1" />
+        <rect x="2" y="16" width="6" height="6" rx="1" />
+        <rect x="9" y="2" width="6" height="6" rx="1" />
+        <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" />
+        <path d="M12 12V8" />
+      </symbol>
+      <symbol id="i-user-check" viewBox="0 0 24 24">
+        <path d="m16 11 2 2 4-4" />
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+      </symbol>
+      <symbol id="i-shield-check" viewBox="0 0 24 24">
+        <path
+          d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+        />
+        <path d="m9 12 2 2 4-4" />
+      </symbol>
+      <symbol id="i-terminal" viewBox="0 0 24 24">
+        <path d="M12 19h8" />
+        <path d="m4 17 6-6-6-6" />
+      </symbol>
+      <symbol id="i-git-branch" viewBox="0 0 24 24">
+        <path d="M15 6a9 9 0 0 0-9 9V3" />
+        <circle cx="18" cy="6" r="3" />
+        <circle cx="6" cy="18" r="3" />
+      </symbol>
+      <symbol id="i-key-round" viewBox="0 0 24 24">
+        <path
+          d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"
+        />
+        <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />
+      </symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24">
+        <path
+          d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"
+        />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24">
+        <rect x="14" y="3" width="5" height="18" rx="1" />
+        <rect x="5" y="3" width="5" height="18" rx="1" />
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24">
+        <path
+          d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"
+        />
+      </symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24">
+        <path d="M4 5h16" />
+        <path d="M4 12h16" />
+        <path d="M4 19h16" />
+      </symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24">
+        <path d="M5 12h14" />
+        <path d="m12 5 7 7-7 7" />
+      </symbol>
+      <symbol id="i-arrow-up-right" viewBox="0 0 24 24">
+        <path d="M7 7h10v10" />
+        <path d="M7 17 17 7" />
+      </symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24">
+        <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="M20 6 9 17l-5-5" />
+      </symbol>
+      <symbol id="i-x" viewBox="0 0 24 24">
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </symbol>
+      <symbol id="i-github-mark" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M12 .5a11.5 11.5 0 0 0-3.64 22.42c.58.1.79-.25.79-.56v-2c-3.2.7-3.880-1.36-3.88-1.36-.53-1.34-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.79 2.73 1.27 3.4.97.1-.76.41-1.270.74-1.56-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.2-3.1-.12-.29-.52-1.46.11-3.05 0 0 .98-.31 3.2 1.18a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.18 3.2-1.18.63 1.59.23 2.76.11 3.050.75.81 1.2 1.84 1.2 3.1 0 4.43-2.7 5.41-5.26 5.69.42.36.8 1.08.8 2.18v3.23c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"
+        />
+      </symbol>
+    </svg>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#top">
+          <img src="icon.svg" alt="" width="32" height="32" />
+          <span class="brand-name">review-loop</span>
+        </a>
+        <button
+          class="menu-toggle icon-button"
+          type="button"
+          aria-expanded="false"
+          aria-controls="site-nav"
+          aria-label="Open the menu"
+          hidden
+        >
+          <svg class="icon" aria-hidden="true"><use href="#i-menu" /></svg>
+        </button>
+        <nav class="site-nav" id="site-nav" aria-label="Sections">
+          <ul class="nav-links">
+            <li><a href="#how">How it works</a></li>
+            <li><a href="#security">Security</a></li>
+            <li><a href="#versions">Versions</a></li>
+            <li><a href="#install">Install</a></li>
+            <li><a href="#usage">Usage</a></li>
+            <li><a href="#settings">Settings</a></li>
+            <li class="nav-cta">
+              <a class="button button-small" href="{{REPO_URL}}">
+                <svg class="icon" aria-hidden="true">
+                  <use href="#i-github-mark" />
+                </svg>
+                GitHub
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="hero-backdrop" aria-hidden="true"></div>
+        <div class="container hero-inner">
+          <div class="hero-text">
+            <p class="eyebrow">
+              <svg class="icon" aria-hidden="true">
+                <use href="#i-repeat" />
+              </svg>
+              A Claude Code skill · v{{VERSION}}
+            </p>
+            <h1 id="hero-title">
+              One AI reviews.<br />Another fixes.<br />
+              <span class="headline-accent">Until it's approved.</span>
+            </h1>
+            <p class="lead">
+              <code>/review-loop</code> points an AI reviewer at your GitHub
+              pull requests. While it asks for changes, an AI coder fixes what's
+              right, answers every finding and pushes, and the reviewer looks
+              again. It stops when the reviewer approves, or after 10 rounds,
+              when a human takes over.
+            </p>
+            <div class="hero-actions">
+              <a class="button button-large" href="#install">
+                Install it
+                <svg class="icon" aria-hidden="true">
+                  <use href="#i-arrow-right" />
+                </svg>
+              </a>
+              <a
+                class="button button-secondary button-large"
+                href="{{REPO_URL}}"
+              >
+                <svg class="icon" aria-hidden="true">
+                  <use href="#i-github-mark" />
+                </svg>
+                View on GitHub
+              </a>
+            </div>
+            <div class="terminal terminal-mini">
+              <pre
+                tabindex="0"
+                aria-label="Run the loop on one pull request"
+              ><code><span class="prompt" aria-hidden="true">&gt; </span>/review-loop https://github.com/OWNER/REPO/pull/42</code></pre>
+            </div>
+          </div>
+          <figure class="demo-figure hero-figure">
+            <div
+              class="demo-slot demo-slot--hero"
+              data-demo="hero"
+              aria-hidden="true"
+            ></div>
+            <figcaption class="visually-hidden">
+              An animation of one pull request, “Apply discounts before tax
+              #42”. ChatGPT's round 1 review requests changes with two must-fix
+              findings. Claude's terminal comes forward: it reads the findings,
+              edits the code, the tests pass and it pushes commit 3f9c2a1, then
+              replies “Fixed in 3f9c2a1”. ChatGPT's round 2 review approves, and
+              a notice says “Approved after 2 rounds”.
+            </figcaption>
+            <button
+              class="button button-secondary button-small pause-button"
+              type="button"
+              data-pause-motion
+              aria-pressed="false"
+              hidden
+            >
+              <svg class="icon" aria-hidden="true"><use href="#i-pause" /></svg>
+              <span class="pause-label">Pause animation</span>
+            </button>
+          </figure>
+        </div>
+
+        <div class="container">
+          <ul class="facts" aria-label="At a glance">
+            <li>
+              <svg class="icon" aria-hidden="true">
+                <use href="#i-repeat" />
+              </svg>
+              <span
+                ><strong>Loops</strong> until approved, 10 rounds at most</span
+              >
+            </li>
+            <li>
+              <svg class="icon" aria-hidden="true">
+                <use href="#i-network" />
+              </svg>
+              <span><strong>Any provider</strong> in either role</span>
+            </li>
+            <li>
+              <svg class="icon" aria-hidden="true">
+                <use href="#i-shield-check" />
+              </svg>
+              <span><strong>Security review</strong> on every PR</span>
+            </li>
+            <li>
+              <svg class="icon" aria-hidden="true">
+                <use href="#i-user-check" />
+              </svg>
+              <span><strong>Never merges</strong>: that stays with you</span>
+            </li>
+          </ul>
+          <div class="providers">
+            <p class="providers-title">Reviewer or coder, through AI Office</p>
+            <ul class="provider-list">
+              <li>ChatGPT</li>
+              <li>Claude</li>
+              <li>Grok</li>
+              <li>Gemini</li>
+              <li>DeepSeek</li>
+              <li>Z.ai</li>
+              <li>MiniMax</li>
+              <li>Kimi</li>
+              <li>Qwen</li>
+              <li>OpenRouter</li>
+              <li>Ollama</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="how" class="section" aria-labelledby="how-title">
+        <div class="container">
+          <div class="section-head">
+            <p class="kicker">How it works</p>
+            <h2 id="how-title">A review, a fix, and round again</h2>
+            <p class="section-intro">
+              A second model reviewing the first one's work catches what the
+              first one misses. The loop keeps them honest with each other, and
+              a round limit stops them arguing forever.
+            </p>
+          </div>
+          <ol class="pipeline">
+            <li>
+              <span class="pipeline-number" aria-hidden="true">1</span>
+              <h3>The reviewer reviews</h3>
+              <p>
+                It checks correctness, security and vulnerabilities against the
+                diff, the changed files, CI and your repo's own standards, and
+                posts a GitHub review with inline <code>must-fix</code> and
+                <code>nit</code> findings.
+              </p>
+            </li>
+            <li>
+              <span class="pipeline-number" aria-hidden="true">2</span>
+              <h3>The script decides</h3>
+              <p>
+                Any must-fix finding means changes requested. The verdict comes
+                from the findings, not the model's mood.
+              </p>
+            </li>
+            <li>
+              <span class="pipeline-number" aria-hidden="true">3</span>
+              <h3>The coder fixes</h3>
+              <p>
+                It checks out the branch, fixes what's right, runs your checks,
+                answers every finding (fixed, or why not) and pushes a normal
+                commit.
+              </p>
+            </li>
+            <li>
+              <span class="pipeline-number" aria-hidden="true">4</span>
+              <h3>The reviewer looks again</h3>
+              <p>
+                With its earlier threads and the coder's replies in hand, it
+                resolves what's addressed and reviews the new commits.
+              </p>
+            </li>
+            <li>
+              <span class="pipeline-number" aria-hidden="true">5</span>
+              <h3>Approved, or a human</h3>
+              <p>
+                An approval ends the loop. Reaching the round limit, or a
+                deadlock, labels the PR <code>needs-human-review</code>.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section
+        id="security"
+        class="section section-alt"
+        aria-labelledby="security-title"
+      >
+        <div class="container">
+          <div class="section-head">
+            <p class="kicker">Security and vulnerabilities</p>
+            <h2 id="security-title">A security review on every PR</h2>
+            <p class="section-intro">
+              Whatever a PR says it's about, the reviewer reads it as an
+              attacker would. It follows untrusted input from where it enters to
+              where it's used, and checks the lot.
+            </p>
+          </div>
+          <ul class="requirements security-grid">
+            <li class="card">
+              <p>
+                <strong>Secrets</strong>: Keys, tokens, passwords and private
+                keys committed in code, config, fixtures or logs.
+              </p>
+            </li>
+            <li class="card">
+              <p>
+                <strong>Injection</strong>: SQL and NoSQL, shell commands,
+                <code>eval</code>, templates, headers, logs, and model output
+                that gets run.
+              </p>
+            </li>
+            <li class="card">
+              <p>
+                <strong>Cross-site scripting</strong>: Unescaped HTML,
+                <code>javascript:</code> URLs and a weakened
+                Content-Security-Policy.
+              </p>
+            </li>
+            <li class="card">
+              <p>
+                <strong>Auth and access</strong>: Missing checks on new routes
+                and jobs, insecure direct object references, unverified JWTs.
+              </p>
+            </li>
+            <li class="card">
+              <p>
+                <strong>Request forgery</strong>: CSRF, server-side request
+                forgery (cloud metadata included) and open redirects.
+              </p>
+            </li>
+            <li class="card">
+              <p>
+                <strong>Files and parsing</strong>: Path traversal, zip slip,
+                unsafe uploads, unsafe deserialisation, XXE and ReDoS.
+              </p>
+            </li>
+            <li class="card">
+              <p>
+                <strong>Cryptography</strong>: Weak hashes for passwords,
+                hard-coded keys, weak randomness, TLS verification turned off.
+              </p>
+            </li>
+            <li class="card">
+              <p>
+                <strong>Data exposure</strong>: Personal data, tokens or stack
+                traces in logs and responses; permissive CORS.
+              </p>
+            </li>
+            <li class="card">
+              <p>
+                <strong>Infrastructure and CI</strong>: Wildcard IAM, public
+                buckets, root containers, risky GitHub Actions and broad
+                permissions.
+              </p>
+            </li>
+            <li class="card">
+              <p>
+                <strong>Dependencies</strong>: Known CVEs in added or bumped
+                packages, typo-squats, install scripts, unpinned sources.
+              </p>
+            </li>
+            <li class="card">
+              <p>
+                <strong>Limits and races</strong>: Unbounded work driven by
+                input, missing timeouts and rate limits, check-then-use races.
+              </p>
+            </li>
+          </ul>
+          <div class="callout-grid">
+            <div class="callout">
+              <h3>
+                <svg class="icon" aria-hidden="true">
+                  <use href="#i-shield-check" />
+                </svg>
+                Vulnerabilities block approval
+              </h3>
+              <p>
+                Findings are titled <code>Security: …</code>, with the weakness
+                (and its CWE number where known) and the concrete attack. Any
+                exploitable vulnerability or committed secret is
+                <code>must-fix</code>, so the PR isn't approved until it's
+                fixed. Every summary ends with a line on what was checked.
+              </p>
+            </div>
+            <div class="callout">
+              <h3>
+                <svg class="icon" aria-hidden="true">
+                  <use href="#i-key-round" />
+                </svg>
+                Fixed at the root
+              </h3>
+              <p>
+                The coder fixes the cause, not the symptom, and adds a test that
+                proves the attack no longer works. For a committed secret it
+                removes it and tells you to rotate it, because it stays in the
+                Git history.
+              </p>
+            </div>
+          </div>
+          <p class="note">
+            A strong extra pair of eyes, not a replacement for dependency,
+            secret and code scanning in CI, or a human security review of
+            sensitive changes.
+          </p>
+        </div>
+      </section>
+
+      <section id="versions" class="section" aria-labelledby="versions-title">
+        <div class="container narrow">
+          <div class="section-head">
+            <p class="kicker">Dependency versions</p>
+            <h2 id="versions-title">
+              Outdated packages, flagged but never blocking
+            </h2>
+            <p class="section-intro">
+              After each review the loop checks versions itself, without asking
+              the model, and lists anything behind in one PR comment. It's
+              information only: it never changes the verdict or stops an
+              approval.
+            </p>
+          </div>
+          <div
+            class="table-wrap"
+            tabindex="0"
+            role="region"
+            aria-label="What the version check reads"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">What</th>
+                  <th scope="col">Where it looks</th>
+                  <th scope="col">Compared with</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>npm packages</td>
+                  <td>
+                    <code>dependencies</code>, <code>devDependencies</code>,
+                    <code>peerDependencies</code> and
+                    <code>optionalDependencies</code> in each
+                    <code>package.json</code>
+                  </td>
+                  <td>the npm registry's latest version</td>
+                </tr>
+                <tr>
+                  <td>GitHub Actions</td>
+                  <td>
+                    each <code>uses: owner/repo@ref</code> in
+                    <code>.github/workflows/*.yml</code> and
+                    <code>action.yml</code>
+                  </td>
+                  <td>the action's latest GitHub release</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            The comment, edited in place each round rather than posted again:
+          </p>
+          <pre
+            tabindex="0"
+            aria-label="An example of the comment"
+          ><code>## 📦 Dependency versions
+
+| Package    | File         | Current  | Latest | Behind |
+| ---------- | ------------ | -------- | ------ | ------ |
+| vite       | package.json | ~8.3.8   | 8.4.3  | minor  |
+| typescript | package.json | ^6.0.2   | 7.0.2  | major  |
+
+| Action             | File                     | Current            | Latest | Behind |
+| ------------------ | ------------------------ | ------------------ | ------ | ------ |
+| actions/setup-node | .github/workflows/ci.yml | 949feb2… (v7.1.0)  | v7.2.0 | minor  |</code></pre>
+          <ul class="checks">
+            <li>
+              <strong>SHA-pinned actions</strong> are compared by the version in
+              their comment; <code>@v4</code> counts as current until a
+              <code>v5</code> exists.
+            </li>
+            <li>
+              <strong>Only the PR's files</strong> by default. Set
+              <code>REVIEW_LOOP_OUTDATED</code> to <code>all</code> for the
+              whole repository, or <code>off</code> to turn it off.
+            </li>
+            <li>
+              <strong>Quiet when current</strong>: nothing out of date, no
+              comment. Private packages that can't be looked up are skipped.
+            </li>
+            <li>
+              <strong>Vulnerable versions still block</strong>: the security
+              review raises a version with a known CVE as must-fix.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section
+        id="requirements"
+        class="section section-alt"
+        aria-labelledby="requirements-title"
+      >
+        <div class="container">
+          <div class="section-head">
+            <p class="kicker">Before you start</p>
+            <h2 id="requirements-title">Requirements</h2>
+          </div>
+          <div class="requires-ai-office">
+            <span class="card-icon">
+              <svg class="icon" aria-hidden="true">
+                <use href="#i-network" />
+              </svg>
+            </span>
+            <div>
+              <h3>You need AI Office set up</h3>
+              <p>
+                Every model call goes through the AI Gateway in
+                <a href="{{AI_OFFICE_URL}}"><strong>AI Office</strong></a
+                >, which routes each request to one of your AI Accounts by the
+                model's name. Set it up first, following
+                <a href="{{AI_OFFICE_URL}}">{{AI_OFFICE_URL}}</a>, then add an
+                AI Account for each provider you'll use (for the defaults, a
+                ChatGPT subscription or an OpenAI API key) and make an
+                Owner-tool <strong>Gateway Key</strong>. The skill expects AI
+                Office at <code>https://ai-office.home</code> unless you say
+                otherwise.
+              </p>
+            </div>
+          </div>
+          <ul class="requirements">
+            <li class="card">
+              <span class="card-icon">
+                <svg class="icon" aria-hidden="true">
+                  <use href="#i-terminal" />
+                </svg>
+              </span>
+              <p>
+                <strong>Claude Code</strong>, which runs the skill and, by
+                default, is the coder.
+              </p>
+            </li>
+            <li class="card">
+              <span class="card-icon">
+                <svg class="icon" aria-hidden="true">
+                  <use href="#i-terminal" />
+                </svg>
+              </span>
+              <p>
+                <strong>The Codex CLI</strong> (<code>codex</code>), the client
+                for every provider except Claude.
+              </p>
+            </li>
+            <li class="card">
+              <span class="card-icon">
+                <svg class="icon" aria-hidden="true">
+                  <use href="#i-github-mark" />
+                </svg>
+              </span>
+              <p>
+                <strong>The GitHub CLI</strong> (<code>gh</code>), logged in to
+                an account that can review and push to your repos.
+              </p>
+            </li>
+            <li class="card">
+              <span class="card-icon">
+                <svg class="icon" aria-hidden="true">
+                  <use href="#i-key-round" />
+                </svg>
+              </span>
+              <p>
+                <strong>Python 3 and Git</strong>, which the skill's scripts
+                use.
+              </p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="install" class="section" aria-labelledby="install-title">
+        <div class="container narrow">
+          <div class="section-head">
+            <p class="kicker">Two minutes</p>
+            <h2 id="install-title">Install</h2>
+            <p class="section-intro">
+              The skill is one folder,
+              <a href="{{SKILL_URL}}"
+                ><code>.claude/skills/review-loop/</code></a
+              >. Copy it into your own skills; nothing else in the repository
+              (this website included) comes with it.
+            </p>
+          </div>
+          <pre
+            tabindex="0"
+          ><code><span class="comment"># Get the repository and copy the skill into your Claude Code skills</span>
+git clone {{REPO_URL}}.git
+mkdir -p ~/.claude/skills
+cp -R {{REPO_NAME}}/.claude/skills/review-loop ~/.claude/skills/
+
+<span class="comment"># In Claude Code: save the default settings, then check them</span>
+/review-loop setup
+/review-loop config</code></pre>
+          <div class="callout-grid">
+            <div class="callout">
+              <h3>
+                <svg class="icon" aria-hidden="true">
+                  <use href="#i-key-round" />
+                </svg>
+                Already use Claude Code through AI Office?
+              </h3>
+              <p>
+                If <code>~/.claude/settings.json</code> sets
+                <code>ANTHROPIC_BASE_URL</code> to AI Office and
+                <code>ANTHROPIC_AUTH_TOKEN</code> to a Gateway Key
+                (<code>aio_gk_…</code>), the skill uses those. There's nothing
+                else to set.
+              </p>
+            </div>
+            <div class="callout">
+              <h3>
+                <svg class="icon" aria-hidden="true">
+                  <use href="#i-settings" />
+                </svg>
+                What setup does
+              </h3>
+              <p>
+                <code>/review-loop setup</code> adds the default settings to the
+                <code>env</code> block of <code>~/.claude/settings.json</code>,
+                only those not there yet, and keeps a backup. The first run does
+                it for you if you skip it.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="usage"
+        class="section section-alt"
+        aria-labelledby="usage-title"
+      >
+        <div class="container narrow">
+          <div class="section-head">
+            <p class="kicker">Usage</p>
+            <h2 id="usage-title">Point it at a PR, a repo or an org</h2>
+          </div>
+          <pre tabindex="0"><code>/review-loop &lt;target&gt; [options]
+/review-loop setup      <span class="comment"># save the default settings (missing ones only)</span>
+/review-loop config     <span class="comment"># show your saved settings, or change them</span>
+/review-loop help       <span class="comment"># every option and setting</span></code></pre>
+          <div
+            class="table-wrap"
+            tabindex="0"
+            role="region"
+            aria-label="Targets"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Target</th>
+                  <th scope="col">What gets reviewed</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <code>https://github.com/OWNER/REPO/pull/123</code> or
+                    <code>OWNER/REPO#123</code>
+                  </td>
+                  <td>One PR</td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>https://github.com/OWNER/REPO/pulls</code> or
+                    <code>OWNER/REPO</code>
+                  </td>
+                  <td>Every open PR in the repo</td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>https://github.com/ORG</code> or
+                    <code>ORG --org</code>
+                  </td>
+                  <td>Every open PR in every repo of the org</td>
+                </tr>
+                <tr>
+                  <td><code>123</code></td>
+                  <td>PR 123 in the current directory's repo</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 class="subhead">Options</h3>
+          <div
+            class="table-wrap"
+            tabindex="0"
+            role="region"
+            aria-label="Options"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Option</th>
+                  <th scope="col">Default</th>
+                  <th scope="col">What it does</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>--reviewer PROVIDER</code></td>
+                  <td><code>chatgpt</code></td>
+                  <td>Who reviews: any provider below.</td>
+                </tr>
+                <tr>
+                  <td><code>--reviewer-model M</code></td>
+                  <td>the provider's default</td>
+                  <td>
+                    The reviewing model. A model alone also picks its provider.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>--reviewer-effort L</code></td>
+                  <td><code>high</code></td>
+                  <td>
+                    Reasoning effort: <code>low</code>, <code>medium</code>,
+                    <code>high</code> or <code>xhigh</code> (Claude also
+                    <code>max</code>; the others <code>minimal</code>).
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>--coder PROVIDER</code></td>
+                  <td><code>claude</code></td>
+                  <td>Who fixes: any provider below.</td>
+                </tr>
+                <tr>
+                  <td><code>--coder-model M</code></td>
+                  <td>Claude: this session's model</td>
+                  <td>
+                    The fixing model. Claude takes <code>opus</code>,
+                    <code>sonnet</code>, <code>haiku</code>,
+                    <code>fable</code> or a full ID.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>--coder-effort L</code></td>
+                  <td><code>high</code> (Claude: this session's)</td>
+                  <td>The coder's reasoning effort.</td>
+                </tr>
+                <tr>
+                  <td><code>--max-rounds N</code></td>
+                  <td><code>10</code></td>
+                  <td>Reviews per PR before a human takes over.</td>
+                </tr>
+                <tr>
+                  <td><code>--review-only</code></td>
+                  <td>off</td>
+                  <td>One review per PR, no fixing.</td>
+                </tr>
+                <tr>
+                  <td><code>--dry-run</code></td>
+                  <td>off</td>
+                  <td>Review, but post, push and label nothing.</td>
+                </tr>
+                <tr>
+                  <td><code>--rereview</code></td>
+                  <td>off</td>
+                  <td>Start again on PRs already approved or handed off.</td>
+                </tr>
+                <tr>
+                  <td><code>--include-drafts</code></td>
+                  <td>off</td>
+                  <td>Include draft PRs.</td>
+                </tr>
+                <tr>
+                  <td><code>--author LOGIN</code></td>
+                  <td>all</td>
+                  <td>Only PRs by this author.</td>
+                </tr>
+                <tr>
+                  <td><code>--review-requested</code></td>
+                  <td>off</td>
+                  <td>Only PRs that request your review.</td>
+                </tr>
+                <tr>
+                  <td><code>--limit N</code></td>
+                  <td><code>200</code></td>
+                  <td>At most N PRs in the queue.</td>
+                </tr>
+                <tr>
+                  <td><code>--parallel N</code></td>
+                  <td><code>5</code></td>
+                  <td>PRs worked on at once.</td>
+                </tr>
+                <tr>
+                  <td><code>--outdated MODE</code></td>
+                  <td><code>changed</code></td>
+                  <td>
+                    Check npm packages and GitHub Actions for newer versions:
+                    <code>changed</code>, <code>all</code> or <code>off</code>.
+                    Never blocks approval.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">
+            Plain English works too:
+            <em
+              >“review-loop OWNER/REPO#12, Gemini reviews, Claude Sonnet fixes,
+              max 5 rounds”</em
+            >.
+          </p>
+        </div>
+      </section>
+
+      <section id="providers" class="section" aria-labelledby="providers-title">
+        <div class="container narrow">
+          <div class="section-head">
+            <p class="kicker">Any AI, either role</p>
+            <h2 id="providers-title">Providers</h2>
+            <p class="section-intro">
+              ChatGPT reviews and Claude codes by default. Either role can be
+              any provider AI Office serves; a model's name tells AI Office
+              which. You'll get a warning if both roles are the same provider,
+              since a different model reviewing is the point.
+            </p>
+          </div>
+          <div
+            class="table-wrap"
+            tabindex="0"
+            role="region"
+            aria-label="Providers table"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Provider</th>
+                  <th scope="col">Name to use</th>
+                  <th scope="col">Models</th>
+                  <th scope="col">Default model</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>ChatGPT</td>
+                  <td><code>chatgpt</code></td>
+                  <td>
+                    <code>gpt-*</code>, <code>o*</code>, <code>codex-*</code>
+                  </td>
+                  <td><code>gpt-6.2-sol</code></td>
+                </tr>
+                <tr>
+                  <td>Claude</td>
+                  <td><code>claude</code></td>
+                  <td><code>claude-*</code></td>
+                  <td>
+                    <code>claude-opus-5-5</code>; as coder, this session's
+                  </td>
+                </tr>
+                <tr>
+                  <td>Grok</td>
+                  <td><code>grok</code></td>
+                  <td><code>grok-*</code></td>
+                  <td rowspan="9">the first one AI Office lists</td>
+                </tr>
+                <tr>
+                  <td>Gemini</td>
+                  <td><code>gemini</code></td>
+                  <td><code>gemini-*</code>, <code>gemma-*</code></td>
+                </tr>
+                <tr>
+                  <td>DeepSeek</td>
+                  <td><code>deepseek</code></td>
+                  <td><code>deepseek-*</code></td>
+                </tr>
+                <tr>
+                  <td>Z.ai</td>
+                  <td><code>zai</code></td>
+                  <td><code>glm-*</code></td>
+                </tr>
+                <tr>
+                  <td>MiniMax</td>
+                  <td><code>minimax</code></td>
+                  <td><code>MiniMax-*</code></td>
+                </tr>
+                <tr>
+                  <td>Kimi</td>
+                  <td><code>kimi</code></td>
+                  <td><code>kimi-*</code>, <code>moonshot-*</code></td>
+                </tr>
+                <tr>
+                  <td>Qwen</td>
+                  <td><code>qwen</code></td>
+                  <td><code>qwen*</code>, <code>qwq-*</code></td>
+                </tr>
+                <tr>
+                  <td>OpenRouter</td>
+                  <td><code>openrouter</code></td>
+                  <td><code>vendor/model</code></td>
+                </tr>
+                <tr>
+                  <td>Ollama</td>
+                  <td><code>ollama</code></td>
+                  <td><code>model:tag</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">
+            Claude as coder runs inside your Claude Code session; as reviewer it
+            runs through Claude Code. Every other provider runs through the
+            Codex CLI. Aliases: <code>openai</code>, <code>anthropic</code>,
+            <code>xai</code>, <code>google</code>, <code>glm</code>.
+          </p>
+        </div>
+      </section>
+
+      <section
+        id="settings"
+        class="section section-alt"
+        aria-labelledby="settings-title"
+      >
+        <div class="container narrow">
+          <div class="section-head">
+            <p class="kicker">Make it yours</p>
+            <h2 id="settings-title">Settings</h2>
+            <p class="section-intro">
+              Settings live in the <code>env</code> block of
+              <code>~/.claude/settings.json</code>, beside Claude Code's own.
+              This is what <code>/review-loop setup</code> saves:
+            </p>
+          </div>
+          <pre tabindex="0"><code>{
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://ai-office.home",       <span class="comment">// Claude Code's own, if it uses AI Office</span>
+    "ANTHROPIC_AUTH_TOKEN": "aio_gk_…",                   <span class="comment">// your Gateway Key: the skill reuses it</span>
+    "AI_OFFICE_URL": "https://ai-office.home",
+    "REVIEW_LOOP_REVIEWER": "chatgpt",
+    "REVIEW_LOOP_REVIEWER_MODEL": "gpt-6.2-sol",
+    "REVIEW_LOOP_REVIEWER_EFFORT": "high",
+    "REVIEW_LOOP_CODER": "claude",
+    "REVIEW_LOOP_CODER_MODEL": "",
+    "REVIEW_LOOP_CODER_EFFORT": "",
+    "REVIEW_LOOP_MAX_ROUNDS": "10",
+    "REVIEW_LOOP_PARALLEL": "5",
+    "REVIEW_LOOP_OUTDATED": "changed"
+  }
+}</code></pre>
+
+          <h3 class="subhead" id="coder-model">The coder's model and effort</h3>
+          <p>
+            <code>REVIEW_LOOP_CODER_MODEL</code> and
+            <code>REVIEW_LOOP_CODER_EFFORT</code> are saved empty, and empty
+            means the default:
+          </p>
+          <ul class="checks">
+            <li>
+              <strong>Claude coding (the default)</strong> runs as a sub-agent
+              of your Claude Code session, so empty means
+              <em>this session's</em> model and effort. Set the model to
+              <code>opus</code>, <code>sonnet</code>, <code>haiku</code>,
+              <code>fable</code> or a full ID, and the effort to
+              <code>low</code>, <code>medium</code>, <code>high</code>,
+              <code>xhigh</code> or <code>max</code>.
+            </li>
+            <li>
+              <strong>Any other coder</strong> uses its provider's default model
+              and <code>high</code> effort. Set the model to any model AI Office
+              lists for it, and the effort to <code>minimal</code> through
+              <code>xhigh</code>.
+            </li>
+            <li>
+              <strong>A model picks its provider</strong>:
+              <code>"REVIEW_LOOP_CODER_MODEL": "gemini-3-pro"</code> makes
+              Gemini the coder.
+            </li>
+          </ul>
+          <pre
+            tabindex="0"
+          ><code><span class="comment">// ~/.claude/settings.json: Claude Sonnet fixes, thinking harder</span>
+"REVIEW_LOOP_CODER_MODEL": "sonnet",
+"REVIEW_LOOP_CODER_EFFORT": "xhigh"</code></pre>
+          <p class="note">
+            A bigger model and a higher effort fix more on each round but cost
+            more and take longer; <code>sonnet</code> or <code>haiku</code> suit
+            lots of small PRs.
+          </p>
+
+          <h3 class="subhead">
+            Change them with <code>/review-loop config</code>
+          </h3>
+          <p>
+            Or edit the file, or just ask in plain English (“set the coder model
+            to sonnet and its effort to xhigh”). Changes apply from the next
+            run.
+          </p>
+          <pre
+            tabindex="0"
+          ><code>/review-loop config --coder-model sonnet --coder-effort xhigh     <span class="comment"># Claude Sonnet fixes, thinking harder</span>
+/review-loop config --coder grok                                  <span class="comment"># Grok fixes, with its default model</span>
+/review-loop config --coder-model gemini-3-pro                    <span class="comment"># a model picks its provider: Gemini fixes</span>
+/review-loop config --reviewer claude --reviewer-model claude-opus-5-5
+/review-loop config --reviewer-effort xhigh --max-rounds 6
+/review-loop config --outdated all                                <span class="comment"># check every package.json and workflow</span>
+/review-loop config --coder-model default --coder-effort default  <span class="comment"># back to this session's</span>
+/review-loop config                                               <span class="comment"># show what's saved</span></code></pre>
+
+          <h3 class="subhead">Or for one run only</h3>
+          <pre
+            tabindex="0"
+          ><code>/review-loop OWNER/REPO#12 --reviewer gemini --coder-model haiku --max-rounds 3
+/review-loop OWNER/REPO --review-only --dry-run</code></pre>
+
+          <h3 class="subhead">Every variable</h3>
+          <div
+            class="table-wrap"
+            tabindex="0"
+            role="region"
+            aria-label="Variables"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Variable</th>
+                  <th scope="col">Default</th>
+                  <th scope="col">Meaning</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>AI_OFFICE_GATEWAY_KEY</code></td>
+                  <td>
+                    Claude Code's <code>ANTHROPIC_AUTH_TOKEN</code>, if it's a
+                    Gateway Key
+                  </td>
+                  <td>
+                    An Owner-tool Gateway Key (<code>aio_gk_…</code>) from AI
+                    Office.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>AI_OFFICE_URL</code></td>
+                  <td>
+                    Claude Code's <code>ANTHROPIC_BASE_URL</code> if it's AI
+                    Office, else <code>https://ai-office.home</code>
+                  </td>
+                  <td>AI Office's address, without <code>/v1</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>REVIEW_LOOP_REVIEWER</code></td>
+                  <td><code>chatgpt</code></td>
+                  <td>Who reviews.</td>
+                </tr>
+                <tr>
+                  <td><code>REVIEW_LOOP_REVIEWER_MODEL</code></td>
+                  <td>the provider's default</td>
+                  <td>The reviewing model.</td>
+                </tr>
+                <tr>
+                  <td><code>REVIEW_LOOP_REVIEWER_EFFORT</code></td>
+                  <td><code>high</code></td>
+                  <td>The reviewer's effort.</td>
+                </tr>
+                <tr>
+                  <td><code>REVIEW_LOOP_CODER</code></td>
+                  <td><code>claude</code></td>
+                  <td>Who fixes.</td>
+                </tr>
+                <tr>
+                  <td><code>REVIEW_LOOP_CODER_MODEL</code></td>
+                  <td>Claude: this session's</td>
+                  <td>The fixing model.</td>
+                </tr>
+                <tr>
+                  <td><code>REVIEW_LOOP_CODER_EFFORT</code></td>
+                  <td><code>high</code> (Claude: this session's)</td>
+                  <td>The coder's effort.</td>
+                </tr>
+                <tr>
+                  <td><code>REVIEW_LOOP_MAX_ROUNDS</code></td>
+                  <td><code>10</code></td>
+                  <td>Reviews per PR before a human takes over.</td>
+                </tr>
+                <tr>
+                  <td><code>REVIEW_LOOP_PARALLEL</code></td>
+                  <td><code>5</code></td>
+                  <td>PRs worked on at once.</td>
+                </tr>
+                <tr>
+                  <td><code>REVIEW_LOOP_OUTDATED</code></td>
+                  <td><code>changed</code></td>
+                  <td>
+                    Which files the version check reads: <code>changed</code>,
+                    <code>all</code> or <code>off</code>.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>REVIEW_LOOP_NPM_REGISTRY</code></td>
+                  <td><code>https://registry.npmjs.org</code></td>
+                  <td>The npm registry the version check asks.</td>
+                </tr>
+                <tr>
+                  <td><code>REVIEW_LOOP_WORKDIR</code></td>
+                  <td><code>$TMPDIR/review-loop</code></td>
+                  <td>Where PR branches are cloned to fix them.</td>
+                </tr>
+                <tr>
+                  <td><code>REVIEW_LOOP_ENV_FILE</code></td>
+                  <td><code>~/.config/review-loop/env</code></td>
+                  <td>
+                    An optional settings file of <code>KEY=VALUE</code> lines.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>REVIEWER_GH_TOKEN</code></td>
+                  <td>your <code>gh</code> login</td>
+                  <td>
+                    Post reviews as another GitHub account, so it can approve
+                    your own PRs.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>CODEX_BIN</code></td>
+                  <td><code>codex</code></td>
+                  <td>Path to the Codex CLI.</td>
+                </tr>
+                <tr>
+                  <td><code>CLAUDE_BIN</code></td>
+                  <td><code>claude</code></td>
+                  <td>Path to Claude Code, for a Claude reviewer.</td>
+                </tr>
+                <tr>
+                  <td><code>GH_HOST</code></td>
+                  <td><code>github.com</code></td>
+                  <td>The GitHub host when the target isn't a URL.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">
+            The first one found wins: options on the command, then
+            <code>~/.claude/settings.json</code> (read fresh every run), then
+            the environment, then <code>~/.config/review-loop/env</code>, then
+            the defaults. An empty value means the default.
+          </p>
+        </div>
+      </section>
+
+      <section id="on-the-pr" class="section" aria-labelledby="pr-title">
+        <div class="container narrow">
+          <div class="section-head">
+            <p class="kicker">On GitHub</p>
+            <h2 id="pr-title">What you'll see on the PR</h2>
+          </div>
+          <ul class="checks">
+            <li>
+              <strong>A review every round</strong>, headed
+              <code>🤖 ChatGPT review: round N of 10</code>, with inline
+              <code>[must-fix]</code> and <code>[nit]</code> findings, security
+              ones titled <code>Security: …</code>.
+            </li>
+            <li>
+              <strong>The coder's reply on every finding</strong>
+              (<code>🛠️ Claude: Fixed in abc1234: …</code> or
+              <code>Not changed: …</code>) and its fix commits.
+            </li>
+            <li>
+              <strong>Threads resolved by the reviewer</strong> once it agrees,
+              never by the coder.
+            </li>
+            <li>
+              <strong>A <code>📦 Dependency versions</code> comment</strong>
+              when npm packages or GitHub Actions aren't on their latest
+              version, updated each round. It never blocks approval.
+            </li>
+            <li>
+              <strong>On approval</strong>, an <code>APPROVE</code> review, and
+              the loop stops.
+            </li>
+            <li>
+              <strong>At the round limit or a deadlock</strong>, the
+              <code>needs-human-review</code> label and a comment saying so.
+            </li>
+            <li>
+              <strong>Never</strong> a merge, a close, a force-push or a
+              dismissed review. State lives in hidden markers on the PR, so an
+              interrupted run picks up at the right round.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="cta" aria-labelledby="cta-title">
+        <div class="container">
+          <div class="cta-inner">
+            <h2 id="cta-title">Get review-loop</h2>
+            <p>The skill, its full help page and the source are on GitHub.</p>
+            <div class="cta-actions">
+              <a class="button button-inverse button-large" href="{{REPO_URL}}">
+                <svg class="icon" aria-hidden="true">
+                  <use href="#i-github-mark" />
+                </svg>
+                View on GitHub
+              </a>
+              <a
+                class="button button-ghost-inverse button-large"
+                href="{{AI_OFFICE_URL}}"
+                >Set up AI Office</a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- The policies. Without JavaScript they are read here, and the
+           footer bar's links jump to them; script.mts moves each into a
+           dialog the bar's buttons open. -->
+      <div class="policies" id="policies">
+        <section
+          class="policy container narrow"
+          id="changelog"
+          aria-labelledby="changelog-title"
+          data-close-label="Close the changelog"
+        >
+          <h2 id="changelog-title">Version {{VERSION}}: Changelog</h2>
+          <div class="policy-body changelog">
+            <p class="policy-updated">
+              Every release, newest first, from
+              <a href="{{REPO_URL}}/blob/main/CHANGELOG.md"
+                ><code>CHANGELOG.md</code></a
+              >.
+            </p>
+            {{CHANGELOG_HTML}}
+          </div>
+        </section>
+
+        <section
+          class="policy container narrow"
+          id="privacy-policy"
+          aria-labelledby="privacy-policy-title"
+          data-close-label="Close the privacy policy"
+        >
+          <h2 id="privacy-policy-title">Privacy Policy</h2>
+          <div class="policy-body">
+            <p class="policy-updated">Last updated: December 2026</p>
+            <h3>Who looks after your data</h3>
+            <p>
+              This website, {{SITE_URL}}, is a single static page about the
+              review-loop skill, published from its repository and hosted by
+              GitHub Pages. It has no sign-in, no forms and no comments, and
+              asks you for nothing.
+            </p>
+            <h3>What this website collects</h3>
+            <p>
+              Nothing. There is no analytics, no tracking and no advertising.
+              The page sets no cookies and keeps nothing in your browser's
+              storage. Everything it shows (its text, fonts, icons and images)
+              comes from this site itself, so viewing it sends nothing to anyone
+              else.
+            </p>
+            <h3>Who else sees it</h3>
+            <ul>
+              <li>
+                <strong>GitHub</strong> hosts this website. Like any web host,
+                it receives each visitor's IP address and the request their
+                browser makes, and may keep them in its server logs for security
+                and to keep the service running, as set out in the
+                <a
+                  href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
+                  >GitHub General Privacy Statement</a
+                >.
+              </li>
+              <li>
+                <strong>Links</strong> to GitHub, AI Office and other sites
+                leave this website: what those sites collect is set out in their
+                own privacy policies.
+              </li>
+            </ul>
+            <h3>The skill</h3>
+            <p>
+              The skill runs on your own machine, in your Claude Code. It sends
+              your pull requests' code to the AI providers you choose, through
+              your own AI Office, and posts reviews to GitHub as your account.
+              Those providers' and GitHub's own terms and privacy policies apply
+              to that data.
+            </p>
+            <h3>Your rights</h3>
+            <p>
+              This website holds nothing about you. For what GitHub holds, see
+              its privacy statement; for a question about this page,
+              <a href="{{REPO_URL}}/issues">open an issue on GitHub</a>.
+            </p>
+          </div>
+        </section>
+
+        <section
+          class="policy container narrow"
+          id="terms-and-conditions"
+          aria-labelledby="terms-and-conditions-title"
+          data-close-label="Close the terms and conditions"
+        >
+          <h2 id="terms-and-conditions-title">Terms and Conditions</h2>
+          <div class="policy-body">
+            <p class="policy-updated">Last updated: December 2026</p>
+            <h3>Using this website</h3>
+            <p>
+              This website gives information about review-loop: what it is, what
+              it needs and how to set it up. By using it, you agree to these
+              terms, and to GitHub's own terms for the GitHub Pages it is hosted
+              on.
+            </p>
+            <h3>The software</h3>
+            <p>
+              The skill's source is on
+              <a href="{{REPO_URL}}">GitHub</a>, under the licence stated there.
+              The third-party assets this website uses keep their own licences:
+              the Inter and JetBrains Mono fonts (SIL Open Font Licence), Lucide
+              icons (ISC) and the Stageshow kit (its own licence, kept with it
+              in the repository).
+            </p>
+            <h3>Your accounts and their terms</h3>
+            <p>
+              The skill uses your own GitHub account, Claude Code, AI Office and
+              AI accounts, and their providers' terms still apply. Some
+              subscriptions limit automated use, so check yours. Any charges
+              from an AI provider are yours. AI reviews and fixes can be wrong:
+              review what the loop changes before you merge it.
+            </p>
+            <h3>Names and trademarks</h3>
+            <p>
+              Claude, ChatGPT, GitHub and the other products named here belong
+              to their owners, and are named only to say what review-loop works
+              with.
+            </p>
+            <h3>No warranty</h3>
+            <p>
+              This website, the skill and their instructions are provided as
+              they are, without warranty of any kind. Their authors are not
+              liable for any loss arising from their use, to the extent the law
+              allows.
+            </p>
+            <h3>Changes</h3>
+            <p>
+              These terms may change with the website; the date above says when
+              they last did.
+            </p>
+          </div>
+        </section>
+
+        <section
+          class="policy container narrow"
+          id="cookie-policy"
+          aria-labelledby="cookie-policy-title"
+          data-close-label="Close the cookie policy"
+        >
+          <h2 id="cookie-policy-title">Cookie Policy</h2>
+          <div class="policy-body">
+            <p class="policy-updated">Last updated: December 2026</p>
+            <h3>No cookies</h3>
+            <p>
+              This website sets no cookies, and keeps nothing in your browser's
+              local storage, session storage or any other storage. There is
+              nothing to accept, and no banner asks you to.
+            </p>
+            <h3>What is stored</h3>
+            <div
+              class="table-wrap"
+              tabindex="0"
+              role="region"
+              aria-label="Cookies and browser storage, scrollable"
+            >
+              <table>
+                <caption>
+                  Cookies and browser storage this website uses
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Purpose</th>
+                    <th scope="col">How long</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td colspan="4">None</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <h3>Other sites</h3>
+            <p>
+              Links to GitHub, AI Office and other sites leave this website, and
+              those sites may set cookies of their own under their own policies.
+            </p>
+          </div>
+        </section>
+
+        <section
+          class="policy container narrow"
+          id="accessibility"
+          aria-labelledby="accessibility-title"
+          data-close-label="Close the accessibility statement"
+        >
+          <h2 id="accessibility-title">Accessibility</h2>
+          <div class="policy-body">
+            <p class="policy-updated">Last reviewed: December 2026</p>
+            <div class="status-box">
+              <svg class="icon" aria-hidden="true">
+                <use href="#i-shield-check" />
+              </svg>
+              <p>
+                <strong>Conformance status:</strong> this website is built to
+                meet the Web Content Accessibility Guidelines (WCAG) 2.2 at
+                <strong>Level AA</strong>.
+              </p>
+            </div>
+            <h3>What we have done</h3>
+            <ul>
+              <li>
+                <strong>Keyboard access</strong>: every link, button and dialog
+                works with a keyboard alone, with a clear focus outline that the
+                sticky header and footer bar never hide. A “Skip to content”
+                link leads the page.
+              </li>
+              <li>
+                <strong>Screen readers</strong>: one main heading, headings in
+                order and labelled landmarks. Every control has a name, the
+                animation has a text description, and copying a command is
+                announced.
+              </li>
+              <li>
+                <strong>Colour and contrast</strong>: text has at least 4.5:1
+                contrast with its background, and controls, icons and focus
+                outlines at least 3:1, in both light and dark mode, which follow
+                your device. Windows Contrast Themes are respected.
+              </li>
+              <li>
+                <strong>Motion</strong>: the hero animation is decorative and
+                stops, showing its final frame, when your device asks for
+                reduced motion. Smooth scrolling is switched off too.
+              </li>
+              <li>
+                <strong>Zoom and reflow</strong>: the page reflows down to 320
+                pixels wide and when zoomed to 400%, without scrolling sideways,
+                apart from the wide tables noted below.
+              </li>
+              <li>
+                <strong>Target sizes</strong>: every control is at least 24 by
+                24 pixels, and the buttons at least 44 pixels tall on touch
+                screens.
+              </li>
+              <li>
+                <strong>Dialogs</strong>: these policies move focus in, keep it
+                there, close on Escape and hand focus back to whatever opened
+                them.
+              </li>
+              <li>
+                <strong>Without JavaScript</strong>: every part of the page,
+                these policies included, can still be read and reached.
+              </li>
+            </ul>
+            <h3>Known limitations</h3>
+            <ul>
+              <li>
+                The widest tables (options, providers and variables) scroll
+                sideways inside their own frame on narrow screens. The frame
+                takes focus, so the arrow keys scroll it.
+              </li>
+            </ul>
+            <h3>Feedback</h3>
+            <p>
+              If something is hard to use, please
+              <a href="{{REPO_URL}}/issues">open an issue on GitHub</a>, and say
+              what you were trying to do and which browser and assistive
+              technology you use.
+            </p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <img src="icon.svg" alt="" width="40" height="40" loading="lazy" />
+          <p>
+            <strong>review-loop</strong> v{{VERSION}}<br />
+            One AI reviews your pull requests, another fixes them, until it's
+            approved.
+          </p>
+        </div>
+        <nav class="footer-nav" aria-label="This page">
+          <h2 class="footer-heading">On this page</h2>
+          <ul>
+            <li><a href="#how">How it works</a></li>
+            <li><a href="#security">Security review</a></li>
+            <li><a href="#versions">Dependency versions</a></li>
+            <li><a href="#requirements">Requirements</a></li>
+            <li><a href="#install">Install</a></li>
+            <li><a href="#providers">Providers</a></li>
+            <li><a href="#settings">Settings</a></li>
+          </ul>
+        </nav>
+        <nav class="footer-nav" aria-label="The project">
+          <h2 class="footer-heading">The project</h2>
+          <ul>
+            <li><a href="{{REPO_URL}}">GitHub</a></li>
+            <li><a href="{{REPO_URL}}/blob/main/CHANGELOG.md">Changelog</a></li>
+            <li>
+              <a
+                href="{{REPO_URL}}/blob/main/.claude/skills/review-loop/HELP.md"
+                >Full help</a
+              >
+            </li>
+            <li>
+              <a href="{{REPO_URL}}/blob/main/GLOSSARY.md">Glossary</a>
+            </li>
+            <li><a href="{{AI_OFFICE_URL}}">AI Office</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="footer-bar">
+        <div class="container">
+          <p class="footer-legal">
+            Claude, ChatGPT, GitHub and the other products named here belong to
+            their owners, and are named only to say what review-loop works with.
+          </p>
+        </div>
+      </div>
+    </footer>
+    <!-- The version and the policies, on a bar fixed to the foot of the
+         screen. script.mts turns the policy links into buttons that open
+         them in dialogs. -->
+    <nav class="legal-bar" id="legal-bar" aria-label="Version and policies">
+      <ul>
+        <li>
+          <a
+            class="footer-link footer-credit"
+            href="{{REPO_URL}}"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg class="icon" aria-hidden="true">
+              <use href="#i-github-mark" />
+            </svg>
+            Website design<span class="visually-hidden"
+              >, source on GitHub, opens in a new tab</span
+            >
+          </a>
+        </li>
+        <li>
+          <a class="footer-link" href="#changelog" data-policy="changelog"
+            >Version {{VERSION}}</a
+          >
+        </li>
+        <li>
+          <a
+            class="footer-link"
+            href="#privacy-policy"
+            data-policy="privacy-policy"
+            >Privacy Policy</a
+          >
+        </li>
+        <li>
+          <a
+            class="footer-link"
+            href="#terms-and-conditions"
+            data-policy="terms-and-conditions"
+            >Terms and Conditions</a
+          >
+        </li>
+        <li>
+          <a
+            class="footer-link"
+            href="#cookie-policy"
+            data-policy="cookie-policy"
+            >Cookie Policy</a
+          >
+        </li>
+        <li>
+          <a
+            class="footer-link"
+            href="#accessibility"
+            data-policy="accessibility"
+            >Accessibility</a
+          >
+        </li>
+      </ul>
+    </nav>
+    <p class="visually-hidden" role="status" id="announcer"></p>
+  </body>
+</html>

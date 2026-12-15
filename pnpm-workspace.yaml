@@ -1,0 +1,21 @@
+minimumReleaseAgeExclude:
+  - "@types/react@19.3.4"
+  - lucide-react@1.92.0
+  - vite@8.4.3
+  - "@typescript-eslint/eslint-plugin@8.76.0"
+  - "@typescript-eslint/parser@8.76.0"
+  - "@typescript-eslint/project-service@8.76.0"
+  - "@typescript-eslint/scope-manager@8.76.0"
+  - "@typescript-eslint/tsconfig-utils@8.76.0"
+  - "@typescript-eslint/type-utils@8.76.0"
+  - "@typescript-eslint/types@8.76.0"
+  - "@typescript-eslint/typescript-estree@8.76.0"
+  - "@typescript-eslint/utils@8.76.0"
+  - "@typescript-eslint/visitor-keys@8.76.0"
+  - typescript-eslint@8.76.0
+  - marked@18.4.2
+
+# typescript-estree's optional peer asks for a TypeScript 7.1 preview; it
+# reads TypeScript through the 6.x API package (`typescript`), so 7.0 is fine.
+overrides:
+  "@typescript/native:peer": "^7.0.2"
