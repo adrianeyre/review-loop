@@ -31,6 +31,7 @@ export default defineConfig(
       "site/seo.ts",
       "site/brand/**/*.mts",
       "eslint.config.js",
+      ".github/release-version.ts",
     ],
     languageOptions: { globals: globals.node },
   },

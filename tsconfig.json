@@ -1,8 +1,14 @@
 {
   // Type-checks the website's build (site/build.ts, site/seo.ts), which Node
-  // runs directly. site/tsconfig.json checks the page's script and
+  // runs directly, and the release's version plugin
+  // (.github/release-version.ts). site/tsconfig.json checks the page's script and
   // site/demos/tsconfig.json the demos.
   "extends": "./tsconfig.base.json",
   "compilerOptions": { "types": ["node"] },
-  "include": ["site/build.ts", "site/seo.ts", "site/brand/render.mts"]
+  "include": [
+    "site/build.ts",
+    "site/seo.ts",
+    "site/brand/render.mts",
+    ".github/release-version.ts"
+  ]
 }

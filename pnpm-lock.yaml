@@ -210,9 +210,6 @@ importers:
       '@semantic-release/github':
         specifier: ^13.0.0
         version: 13.0.0(@semantic-release/core@1.0.0(supports-color@7.2.0))(supports-color@7.2.0)
-      '@semantic-release/npm':
-        specifier: ^14.0.0
-        version: 14.0.0(@semantic-release/core@1.0.0(supports-color@7.2.0))
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
