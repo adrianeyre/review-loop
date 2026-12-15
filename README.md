@@ -1,5 +1,12 @@
 # Review Loop
 
+[![Release](https://github.com/adrianeyre/review-loop/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/adrianeyre/review-loop/actions/workflows/release.yml)
+[![Latest release](https://img.shields.io/github/v/release/adrianeyre/review-loop?sort=semver)](https://github.com/adrianeyre/review-loop/releases/latest)
+[![Node](https://img.shields.io/badge/node-%3E%3D26-339933?logo=node.js&logoColor=white)](package.json)
+[![pnpm](https://img.shields.io/badge/pnpm-%3E%3D12-F69220?logo=pnpm&logoColor=white)](package.json)
+[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-FE5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org)
+[![semantic-release](https://img.shields.io/badge/semantic--release-conventionalcommits-e10079?logo=semantic-release)](https://github.com/semantic-release/semantic-release)
+
 **One AI reviews your pull request. Another fixes it. Round again, until it's approved.**
 
 `/review-loop` is a [Claude Code](https://claude.com/claude-code) skill. An AI **reviewer** reviews a GitHub pull request, every open PR in a repo, or every open PR in an org. While it requests changes, an AI **coder** reads the findings, fixes what's right, replies to every finding and pushes. Then the reviewer reviews again. The loop stops when the reviewer **approves**, or after **10 rounds** (configurable). At that point the PR is labelled `needs-human-review` for a person to take over.
