@@ -417,9 +417,8 @@ def check_tool(tool):
 
 def parse_json(text, required):
     raw = (text or "").strip()
-    m = re.search(r"```(?:json)?\s*([\s\S]*?)```", raw)
-    if m:
-        raw = m.group(1)
+    # The object's outermost braces, never a fenced block: a finding's comment can hold a
+    # ```suggestion block, and taking the first fence would parse that instead of the answer.
     s, e = raw.find("{"), raw.rfind("}")
     if s == -1 or e == -1:
         raise ProviderError(f"the model did not answer with JSON: {text[:400]!r}")
