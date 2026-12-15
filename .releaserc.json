@@ -11,7 +11,7 @@
       "@semantic-release/changelog",
       { "changelogFile": "CHANGELOG.md", "changelogTitle": "# Changelog" }
     ],
-    ["@semantic-release/npm", { "npmPublish": false }],
+    "./.github/release-version.ts",
     [
       "@semantic-release/git",
       {
