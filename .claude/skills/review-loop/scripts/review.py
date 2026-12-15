@@ -23,6 +23,8 @@ must-fix thread the reviewer says is still open, means REQUEST_CHANGES.
 Every review this posts carries a hidden `<!-- review-loop:round ... -->`
 marker, and each hand-off an `<!-- review-loop:end ... -->` marker; `status`
 reads them back, so a loop resumes at the right round after an interruption.
+`status` also reports `github_approved`: whether GitHub shows the PR as approved
+by anyone, so the queue can skip it.
 
 Settings (a flag wins over the environment, which wins over the default;
 ~/.config/review-loop/env, or $REVIEW_LOOP_ENV_FILE, is read first):
@@ -32,6 +34,7 @@ Settings (a flag wins over the environment, which wins over the default;
   REVIEW_LOOP_CODER             (claude)                  REVIEW_LOOP_CODER_MODEL
   REVIEW_LOOP_OUTDATED          (changed)                 changed | all | off: outdated npm packages and
                                                           GitHub Actions, reported in a comment (never the verdict)
+  REVIEW_LOOP_INCLUDE_DEPENDABOT (false)                  true: also review PRs by dependabot[bot]
   REVIEWER_GH_TOKEN             post reviews as another GitHub account
   CODEX_BIN / CLAUDE_BIN        the agent tools' binaries
 """
@@ -78,6 +81,11 @@ def setting(args, flag, env, default=None):
 def outdated_mode(args):
     mode = (setting(args, "outdated", "REVIEW_LOOP_OUTDATED", "changed") or "changed").lower()
     return mode if mode in outdated.MODES else "changed"
+
+
+def include_dependabot(args):
+    v = os.environ.get("REVIEW_LOOP_INCLUDE_DEPENDABOT", "false")
+    return str(v).strip().lower() in ("true", "yes", "on", "1")
 
 
 def max_rounds(args):
@@ -137,6 +145,28 @@ def resolve_thread(thread_id):
                    "query=mutation($id:ID!){resolveReviewThread(input:{threadId:$id}){thread{isResolved}}}",
                    "-f", f"id={thread_id}")
 
+
+DECISION_QUERY = """
+query($owner:String!,$name:String!,$n:Int!){
+  repository(owner:$owner,name:$name){ pullRequest(number:$n){ reviewDecision } } }"""
+
+
+def github_approved(repo, num):
+    """True when GitHub shows the PR as approved, by anyone. Where branch protection requires
+    reviews, that's GitHub's review decision. Otherwise the decision is empty, so go by each
+    person's latest approve or request-changes review: approved if any approve and none request
+    changes."""
+    owner, name = repo.split("/", 1)
+    pr = json.loads(gh("api", "graphql", "-f", f"query={DECISION_QUERY}", "-F", f"owner={owner}",
+                       "-F", f"name={name}", "-F", f"n={num}"))["data"]["repository"]["pullRequest"]
+    if pr.get("reviewDecision"):
+        return pr["reviewDecision"] == "APPROVED"
+    latest = {}
+    for r in gh_lines("api", "--paginate", f"repos/{repo}/pulls/{num}/reviews?per_page=100",
+                      "--jq", ".[] | {user: .user.login, state}"):
+        if r.get("state") in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
+            latest[r.get("user")] = r["state"]
+    return "APPROVED" in latest.values() and "CHANGES_REQUESTED" not in latest.values()
 
 def loop_reviews(repo, num):
     revs = gh_lines("api", "--paginate", f"repos/{repo}/pulls/{num}/reviews?per_page=100",
@@ -325,7 +355,7 @@ def cmd_setup(args):
 
 
 CONFIG_FIELDS = ("reviewer", "reviewer_model", "reviewer_effort", "coder", "coder_model", "coder_effort",
-                 "max_rounds", "parallel", "url", "outdated")
+                 "max_rounds", "parallel", "url", "outdated", "include_dependabot")
 
 
 def cmd_config(args):
@@ -343,7 +373,8 @@ def cmd_config(args):
                                                       "effort": os.environ.get("REVIEW_LOOP_CODER_EFFORT") or (
                                                           "(this session's)" if c[0] == "claude" else c[2])},
                                             "max_rounds": max_rounds(args),
-                                            "outdated": outdated_mode(args)},
+                                            "outdated": outdated_mode(args),
+                                            "include_dependabot": include_dependabot(args)},
                               "gateway_key": providers.gateway_key_status()}))
             return
         print(json.dumps(providers.update_settings(changes, dry_run=args.dry_run)))
@@ -356,7 +387,8 @@ def cmd_status(args):
     pr = json.loads(gh("api", f"repos/{args.repo}/pulls/{args.pr}"))
     st.update(head_sha=pr["head"]["sha"], pr_state=pr["state"], draft=pr.get("draft"),
               author=pr["user"]["login"], head_repo=(pr["head"].get("repo") or {}).get("full_name"),
-              maintainer_can_modify=pr.get("maintainer_can_modify"))
+              maintainer_can_modify=pr.get("maintainer_can_modify"),
+              github_approved=github_approved(args.repo, args.pr))
     print(json.dumps(st))
 
 
@@ -485,6 +517,8 @@ def main():
     add_role_flags(co, "reviewer"); add_role_flags(co, "coder")
     co.add_argument("--max-rounds"); co.add_argument("--parallel"); co.add_argument("--url")
     co.add_argument("--outdated", help="changed, all or off")
+    co.add_argument("--include-dependabot", dest="include_dependabot", metavar="BOOL",
+                    help="true to also review PRs by dependabot[bot], false (the default) to skip them")
     co.add_argument("--dry-run", action="store_true")
     for name in ("status", "review", "handoff"):
         sp = sub.add_parser(name)

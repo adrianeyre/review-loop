@@ -1,6 +1,6 @@
 # /review-loop
 
-An AI **reviewer** reviews a pull request. While it requests changes, an AI **coder** reads its findings, fixes what's right, answers every finding and pushes. Then the reviewer reviews again. The loop ends when the **reviewer approves**, or after **10 rounds** (configurable). At that point the PR is labelled `needs-human-review` and handed to a person.
+An AI **reviewer** reviews a pull request. While it requests changes, an AI **coder** reads its findings, fixes what's right, answers every finding and pushes. Then the reviewer reviews again. The loop ends when the **reviewer approves**, or after **10 rounds** (configurable). At that point the PR is labelled `needs-human-review` and handed to a person. PRs GitHub already shows as approved, by anyone, are skipped unless you pass `--rereview`, and PRs by `dependabot[bot]` unless you pass `--include-dependabot`.
 
 By default **ChatGPT reviews** and **Claude codes**. Either role can be any AI provider AI Office serves.
 
@@ -46,8 +46,9 @@ GitHub Enterprise URLs work too (`https://HOST/...`); `gh` must be logged in to 
 | `--max-rounds N`        | `10`                        | Reviews per PR before a human takes over. A round is one review plus, if changes are requested, one fix.  |
 | `--review-only`         | off                         | One review per PR and no fixing.                                                                         |
 | `--dry-run`             | off                         | Review, but post, push and label nothing; shows what would be posted. Implies `--review-only`.          |
-| `--rereview`            | off                         | Start a fresh loop on PRs the loop already approved or handed to a human.                                |
+| `--rereview`            | off                         | Start a fresh loop on PRs that are already approved (by the loop or on GitHub) or handed to a human.     |
 | `--include-drafts`      | off                         | Include draft PRs.                                                                                       |
+| `--include-dependabot`  | off                         | Include PRs by `dependabot[bot]`, which are skipped by default.                                          |
 | `--author LOGIN`        | all                         | Only PRs by this author.                                                                                 |
 | `--review-requested`    | off                         | Only PRs that request your review.                                                                       |
 | `--limit N`             | `200`                       | At most N PRs in the queue.                                                                              |
@@ -96,7 +97,8 @@ Save your settings in the **`env` block of `~/.claude/settings.json`**, where Cl
     "REVIEW_LOOP_CODER_EFFORT": "",
     "REVIEW_LOOP_MAX_ROUNDS": "10",
     "REVIEW_LOOP_PARALLEL": "5",
-    "REVIEW_LOOP_OUTDATED": "changed"
+    "REVIEW_LOOP_OUTDATED": "changed",
+    "REVIEW_LOOP_INCLUDE_DEPENDABOT": "false"
   }
 }
 ```
@@ -139,6 +141,7 @@ Run `/review-loop config` with what to change, or just ask in plain English. Cha
 /review-loop config --reviewer claude --reviewer-model claude-opus-5-5
 /review-loop config --reviewer-effort xhigh --max-rounds 6
 /review-loop config --outdated all                                 # check every package.json and workflow, not just the PR's
+/review-loop config --include-dependabot true                     # review Dependabot's PRs too
 /review-loop config --coder-model default --coder-effort default  # back to this session's model and effort
 /review-loop config                                               # show what's saved
 ```
@@ -168,6 +171,7 @@ A provider given as an option outranks a saved model from another provider: with
 | `REVIEW_LOOP_MAX_ROUNDS`      | `10`                       | Default for `--max-rounds`.                                                                   |
 | `REVIEW_LOOP_PARALLEL`        | `5`                        | Default for `--parallel`.                                                                     |
 | `REVIEW_LOOP_OUTDATED`        | `changed`                  | Default for `--outdated`: `changed`, `all` or `off`.                                          |
+| `REVIEW_LOOP_INCLUDE_DEPENDABOT` | `false`                 | `true` reviews PRs by `dependabot[bot]` too, as `--include-dependabot` does.                  |
 | `REVIEW_LOOP_NPM_REGISTRY`    | `https://registry.npmjs.org` | The npm registry the version check asks.                                                    |
 | `REVIEW_LOOP_WORKDIR`         | `$TMPDIR/review-loop`      | Where PR branches are cloned to fix them (one folder per PR, reused between rounds).          |
 | `REVIEW_LOOP_ENV_FILE`        | `~/.config/review-loop/env` | The settings file.                                                                           |

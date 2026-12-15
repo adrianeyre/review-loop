@@ -129,6 +129,7 @@ def default_settings():
         "REVIEW_LOOP_MAX_ROUNDS": "10",
         "REVIEW_LOOP_PARALLEL": "5",
         "REVIEW_LOOP_OUTDATED": "changed",
+        "REVIEW_LOOP_INCLUDE_DEPENDABOT": "false",
     }
 
 
@@ -195,7 +196,7 @@ def update_settings(changes, dry_run=False):
     """Set review-loop settings in ~/.claude/settings.json, checked and kept consistent.
 
     `changes` maps a setting (reviewer, reviewer_model, reviewer_effort, coder, coder_model,
-    coder_effort, max_rounds, parallel, url) to a value; "" or "default" clears it back to the
+    coder_effort, max_rounds, parallel, url, outdated, include_dependabot) to a value; "" or "default" clears it back to the
     default. A model of another provider switches the role's provider with it, and a new
     provider drops a saved model that isn't its own."""
     current = claude_settings_env()
@@ -255,6 +256,14 @@ def update_settings(changes, dry_run=False):
         if v not in OUTDATED_MODES:
             raise ProviderError(f"outdated must be one of {', '.join(OUTDATED_MODES)}")
         out["REVIEW_LOOP_OUTDATED"] = v
+    if changes.get("include_dependabot") is not None:
+        v = str(changes["include_dependabot"]).strip().lower()
+        if v in ("", "default", "false", "no", "off", "0"):
+            out["REVIEW_LOOP_INCLUDE_DEPENDABOT"] = "false"
+        elif v in ("true", "yes", "on", "1"):
+            out["REVIEW_LOOP_INCLUDE_DEPENDABOT"] = "true"
+        else:
+            raise ProviderError("include dependabot must be true or false")
     if changes.get("url") is not None:
         url = changes["url"].strip().rstrip("/").removesuffix("/v1")
         if url and not url.startswith(("http://", "https://")):

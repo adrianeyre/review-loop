@@ -18,7 +18,7 @@ If the arguments are `setup`, run `REVIEW setup` and stop. It adds the default s
 If the arguments are `config`, followed by options or not, or the user asks to see or change the saved settings without naming a PR ("set the coder model to sonnet", "make the coder effort xhigh", "use Gemini as the reviewer from now on", "show my review-loop settings"), run `REVIEW config` with the matching options and stop:
 
 - No options: show the saved and effective settings as a short table.
-- With options (`--reviewer`, `--reviewer-model`, `--reviewer-effort`, `--coder`, `--coder-model`, `--coder-effort`, `--max-rounds`, `--parallel`, `--url`, `--outdated`; pass `default` to clear one back to its default): it writes them to `~/.claude/settings.json`. Report each change (`from` → `to`) and its `notes`.
+- With options (`--reviewer`, `--reviewer-model`, `--reviewer-effort`, `--coder`, `--coder-model`, `--coder-effort`, `--max-rounds`, `--parallel`, `--url`, `--outdated`, `--include-dependabot true|false`; pass `default` to clear one back to its default): it writes them to `~/.claude/settings.json`. Report each change (`from` → `to`) and its `notes`.
 
 A setting changed this way applies from the next run, in this session too. Options given with a PR target apply to that run only and are never saved.
 
@@ -43,6 +43,7 @@ Last come the defaults. If `AI_OFFICE_URL` and `AI_OFFICE_GATEWAY_KEY` aren't se
 | Max rounds        | `--max-rounds`      | `REVIEW_LOOP_MAX_ROUNDS`      | `10`                                     |
 | Parallel PRs      | `--parallel`        | `REVIEW_LOOP_PARALLEL`        | `5`                                      |
 | Outdated check    | `--outdated`        | `REVIEW_LOOP_OUTDATED`        | `changed` (or `all`, `off`)              |
+| Dependabot PRs    | `--include-dependabot` | `REVIEW_LOOP_INCLUDE_DEPENDABOT` | `false` (skip them)                |
 | Work dir          | (none)              | `REVIEW_LOOP_WORKDIR`         | `$TMPDIR/review-loop`                    |
 
 **Providers:** `chatgpt`, `claude`, `grok`, `gemini`, `deepseek`, `zai`, `minimax`, `kimi`, `qwen`, `openrouter` and `ollama`. The aliases `openai`, `anthropic`, `xai`, `google` and `glm` also work. A model alone is enough, since its name gives the provider (`gemini-…` is Gemini). Default models: ChatGPT `gpt-6.2-sol`, Claude `claude-opus-5-5`. For any other provider, the first model of that provider that AI Office lists.
@@ -51,7 +52,7 @@ Older flags still work: `--chatgpt-model` means `--reviewer-model`, and `--claud
 
 **Claude as the coder** (the default) is an Agent-tool sub-agent. Map the coder model to the Agent's `model`: `opus`, `sonnet`, `haiku` or `fable`, or a full ID (`claude-sonnet-5-5` → `sonnet`). If unset, omit `model`. Pass `effort` only when `--coder-effort` or its env var is set.
 
-Other flags: `--review-only` (one review round, no fixing), `--dry-run` (review, but post and push nothing; implies `--review-only`), `--rereview`, `--include-drafts`, `--limit N`, `--author LOGIN`, `--review-requested`.
+Other flags: `--review-only` (one review round, no fixing), `--dry-run` (review, but post and push nothing; implies `--review-only`), `--rereview`, `--include-drafts`, `--include-dependabot`, `--limit N`, `--author LOGIN`, `--review-requested`.
 
 Check the environment's settings with `printenv | grep -E '^(REVIEW_LOOP_|AI_OFFICE_URL)'`. Never print `AI_OFFICE_GATEWAY_KEY` or `REVIEWER_GH_TOKEN`.
 
@@ -86,7 +87,7 @@ Tell the user the settings in one line, e.g. `ChatGPT gpt-6.2-sol (high) reviews
 
 **Org:** `gh search prs --owner ORG --state open --limit 200 --json repository,number,title,isDraft,author`. Search caps out at 1000 results; if the org has more open PRs than `--limit`, say how many were left out.
 
-Apply `--author`, `--review-requested` (`--search "review-requested:@me"`) and `--limit`. Drop drafts unless `--include-drafts`.
+Apply `--author`, `--review-requested` (`--search "review-requested:@me"`) and `--limit`. Drop drafts unless `--include-drafts`. Drop PRs by Dependabot (author login `dependabot[bot]`, which `gh` shows as `app/dependabot`) unless `--include-dependabot` is passed, `REVIEW_LOOP_INCLUDE_DEPENDABOT` is `true`, or `--author` names Dependabot.
 
 Then run `REVIEW status --repo OWNER/REPO --pr N` for each PR. It reads the loop's markers off the PR and returns `state` and `next_round`:
 
@@ -95,9 +96,11 @@ Then run `REVIEW status --repo OWNER/REPO --pr N` for each PR. It reads the loop
 - `in_progress`: an earlier run stopped mid-loop. **Resume** at `next_round`. If that's past max rounds, hand it off (step 7) without reviewing.
 - `none`: start at round 1.
 
+Whatever the state, if `github_approved` is true, GitHub already shows the PR as approved (by a person, another tool or the loop). **Skip** it unless `--rereview`. For a single PR target, say it's already approved and that `--rereview` reviews it anyway, then stop.
+
 Unless `--review-only` is set, look for PRs with `head_repo` ≠ the repo and `maintainer_can_modify` false. Nobody can push to those, so they get `--review-only` treatment. Say so.
 
-Tell the user the queue in one line and carry on, e.g. `Looping 6 PRs: #88, #87 (resuming at round 3), …; skipped 2 drafts, 1 approved, 1 with a human`. For an org, prefix each with its repo.
+Tell the user the queue in one line and carry on, e.g. `Looping 6 PRs: #88, #87 (resuming at round 3), …; skipped 2 drafts, 3 by Dependabot, 1 approved, 1 approved on GitHub, 1 with a human`. For an org, prefix each with its repo.
 
 ## 5. Gather repo context once per repo
 

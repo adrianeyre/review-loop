@@ -23,7 +23,7 @@ What a run is pointed at: one pull request, every open pull request in a reposit
 _Avoid_: scope, input
 
 **queue**:
-The pull requests a run will work on, after skipping those the loop has already approved or handed off.
+The pull requests a run will work on, after skipping those already approved, by the loop or on GitHub, and those the loop handed off. Drafts and Dependabot's pull requests are left out too unless a run asks for them.
 _Avoid_: backlog, list
 
 **round**:
@@ -149,5 +149,5 @@ A run that reviews each pull request once and doesn't fix (`--review-only`).
 _Avoid_: single pass, no-fix mode
 
 **rereview**:
-Starting a fresh loop on a pull request the loop already approved or handed off (`--rereview`).
+Starting a fresh loop on a pull request that's already approved, by the loop or on GitHub, or that the loop handed off (`--rereview`).
 _Avoid_: restart, rerun

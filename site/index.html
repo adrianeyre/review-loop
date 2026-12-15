@@ -842,6 +842,13 @@ cp -R {{REPO_NAME}}/.claude/skills/review-loop ~/.claude/skills/
               </tbody>
             </table>
           </div>
+          <p>
+            A run skips PRs that are drafts, by <code>dependabot[bot]</code>,
+            already approved (by the loop or on GitHub) or already handed to a
+            human. <code>--include-drafts</code>,
+            <code>--include-dependabot</code> and <code>--rereview</code> bring
+            them back.
+          </p>
           <h3 class="subhead">Options</h3>
           <div
             class="table-wrap"
@@ -916,12 +923,23 @@ cp -R {{REPO_NAME}}/.claude/skills/review-loop ~/.claude/skills/
                 <tr>
                   <td><code>--rereview</code></td>
                   <td>off</td>
-                  <td>Start again on PRs already approved or handed off.</td>
+                  <td>
+                    Start again on PRs already approved (by the loop or on
+                    GitHub) or handed off.
+                  </td>
                 </tr>
                 <tr>
                   <td><code>--include-drafts</code></td>
                   <td>off</td>
                   <td>Include draft PRs.</td>
+                </tr>
+                <tr>
+                  <td><code>--include-dependabot</code></td>
+                  <td>off</td>
+                  <td>
+                    Include PRs by <code>dependabot[bot]</code>, which are
+                    skipped by default.
+                  </td>
                 </tr>
                 <tr>
                   <td><code>--author LOGIN</code></td>
@@ -1095,7 +1113,8 @@ cp -R {{REPO_NAME}}/.claude/skills/review-loop ~/.claude/skills/
     "REVIEW_LOOP_CODER_EFFORT": "",
     "REVIEW_LOOP_MAX_ROUNDS": "10",
     "REVIEW_LOOP_PARALLEL": "5",
-    "REVIEW_LOOP_OUTDATED": "changed"
+    "REVIEW_LOOP_OUTDATED": "changed",
+    "REVIEW_LOOP_INCLUDE_DEPENDABOT": "false"
   }
 }</code></pre>
 
@@ -1154,6 +1173,7 @@ cp -R {{REPO_NAME}}/.claude/skills/review-loop ~/.claude/skills/
 /review-loop config --reviewer claude --reviewer-model claude-opus-5-5
 /review-loop config --reviewer-effort xhigh --max-rounds 6
 /review-loop config --outdated all                                <span class="comment"># check every package.json and workflow</span>
+/review-loop config --include-dependabot true                    <span class="comment"># review Dependabot's PRs too</span>
 /review-loop config --coder-model default --coder-effort default  <span class="comment"># back to this session's</span>
 /review-loop config                                               <span class="comment"># show what's saved</span></code></pre>
 
@@ -1244,6 +1264,14 @@ cp -R {{REPO_NAME}}/.claude/skills/review-loop ~/.claude/skills/
                   <td>
                     Which files the version check reads: <code>changed</code>,
                     <code>all</code> or <code>off</code>.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>REVIEW_LOOP_INCLUDE_DEPENDABOT</code></td>
+                  <td><code>false</code></td>
+                  <td>
+                    <code>true</code> reviews PRs by
+                    <code>dependabot[bot]</code> too.
                   </td>
                 </tr>
                 <tr>
