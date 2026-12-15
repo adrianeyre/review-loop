@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.1](https://github.com/adrianeyre/review-loop/compare/v1.1.0...v1.1.1) (2026-12-15)
+
+### Bug Fixes
+
+* parse answers whose findings hold a suggestion block ([96f4aaf](https://github.com/adrianeyre/review-loop/commit/96f4aaf90df7da2f01d1652e90933f9851e8e27c))
+
 ## [1.1.0](https://github.com/adrianeyre/review-loop/compare/v1.0.0...v1.1.0) (2026-12-15)
 
 ### Features
