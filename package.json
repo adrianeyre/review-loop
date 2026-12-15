@@ -1,0 +1,70 @@
+{
+  "name": "review-loop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An AI review loop for GitHub pull requests: one AI model reviews, another fixes, round after round, until the review is approved or a human takes over.",
+  "type": "module",
+  "scripts": {
+    "site:build": "node site/build.ts",
+    "site:dev": "node site/build.ts --dev",
+    "site:preview": "node site/build.ts --preview",
+    "site:typecheck": "tsc && tsc -p site && tsc -p site/demos",
+    "release": "semantic-release",
+    "site:images": "node site/brand/render.mts",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm format:check && pnpm lint && pnpm lint:python && pnpm site:typecheck",
+    "lint:python": "python3 -m compileall -q -f .claude/skills/review-loop/scripts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/adrianeyre/review-loop.git"
+  },
+  "engines": {
+    "node": ">=26.15.0",
+    "pnpm": ">=12.29.0"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=26.15.0",
+      "onFail": "download"
+    },
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.29.0",
+      "onFail": "download"
+    }
+  },
+  "dependencies": {
+    "lucide-react": "^1.92.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@semantic-release/changelog": "^8.0.0",
+    "@semantic-release/git": "^12.0.0",
+    "@semantic-release/github": "^13.0.0",
+    "@semantic-release/npm": "^14.0.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "@vitejs/plugin-react": "^6.3.1",
+    "conventional-changelog-conventionalcommits": "^10.4.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "marked": "^18.4.2",
+    "playwright-core": "^1.66.0",
+    "prettier": "^3.10.3",
+    "semantic-release": "^26.0.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.76.0",
+    "vite": "^8.4.3"
+  }
+}

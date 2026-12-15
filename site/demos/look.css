@@ -1,0 +1,179 @@
+/* review-loop's look for the demos on the page (stageshow/kit's tokens,
+   references/looks.md in the Stageshow skill): the page's teal on cool
+   slate neutrals, an 8px card radius and the page's Inter. Light and dark
+   follow the page, which passes the system's preference to each Stage as
+   its theme. */
+
+.rl .ss-stage {
+  --ss-font:
+    "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+  --ss-mono:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --ss-canvas: #f5f8f8;
+  --ss-surface: #ffffff;
+  --ss-chrome: #ffffff;
+  --ss-raised: #ffffff;
+  --ss-well: #e3efee;
+
+  --ss-text-strong: #0f1c1f;
+  --ss-text: #4d5f63;
+  --ss-text-faint: #7f8f93;
+  --ss-icon: #4d5f63;
+  --ss-icon-faint: #b3c2c4;
+  --ss-line: rgb(15 50 55 / 10%);
+  --ss-line-faint: rgb(15 50 55 / 5%);
+  --ss-ink-1: rgb(15 60 65 / 4%);
+  --ss-ink-2: rgb(15 60 65 / 6%);
+  --ss-ink-3: rgb(15 60 65 / 9%);
+  --ss-ink-4: rgb(15 60 65 / 11%);
+  --ss-ink-5: rgb(15 60 65 / 16%);
+
+  --ss-accent: #0f766e;
+  --ss-accent-2: #0369a1;
+  --ss-accent-soft: #e6f6f4;
+  --ss-accent-text: #115e59;
+  --rl-on-accent: #ffffff;
+
+  --ss-success: #16a34a;
+  --ss-success-soft: #dcfce7;
+  --ss-success-text: #166534;
+  --ss-warning: #d97706;
+  --ss-warning-soft: #fef3c7;
+  --ss-warning-text: #92400e;
+  --ss-danger: #dc2626;
+  --ss-danger-soft: #fee2e2;
+  --ss-danger-text: #991b1b;
+  --rl-info-soft: #e0f2fe;
+  --rl-info-text: #075985;
+
+  --ss-radius-sm: 6px;
+  --ss-radius-md: 8px;
+  --ss-radius-lg: 10px;
+  --ss-radius-window: 14px;
+
+  --ss-shadow-hero:
+    0 0 0 1px rgb(15 50 55 / 7%), 0 30px 60px -12px rgb(15 118 110 / 22%),
+    0 18px 36px -18px rgb(15 28 31 / 28%);
+  --ss-shadow-satellite:
+    0 0 0 1px rgb(15 50 55 / 6%), 0 14px 32px -8px rgb(15 118 110 / 26%),
+    0 4px 10px -4px rgb(15 28 31 / 10%);
+  --ss-shadow-card: 0 0 0 1px rgb(15 50 55 / 8%), 0 1px 2px rgb(15 28 31 / 4%);
+
+  --ss-term-bg: #0b1719;
+  --ss-term-path: #5eead4;
+  --ss-term-sigil: #2dd4bf;
+  --ss-term-ok: #4ade80;
+  --ss-term-dim: #7f9a9d;
+  --rl-term-text: #cfe7e4;
+}
+
+.rl .ss-stage[data-theme="dark"] {
+  --ss-canvas: #0f1718;
+  --ss-surface: #142022;
+  --ss-chrome: #172426;
+  --ss-raised: #1d2d30;
+  --ss-well: #0b1314;
+
+  --ss-text-strong: #e8f3f2;
+  --ss-text: #a3b9bb;
+  --ss-text-faint: #75898c;
+  --ss-icon: #a3b9bb;
+  --ss-icon-faint: #46585b;
+  --ss-line: rgb(190 240 235 / 10%);
+  --ss-line-faint: rgb(190 240 235 / 6%);
+  --ss-ink-1: rgb(190 240 235 / 5%);
+  --ss-ink-2: rgb(190 240 235 / 8%);
+  --ss-ink-3: rgb(190 240 235 / 11%);
+  --ss-ink-4: rgb(190 240 235 / 14%);
+  --ss-ink-5: rgb(190 240 235 / 20%);
+
+  --ss-accent: #5eead4;
+  --ss-accent-2: #7dd3fc;
+  --ss-accent-soft: #113a37;
+  --ss-accent-text: #99f6e4;
+  --rl-on-accent: #042f2e;
+
+  --ss-success: #4ade80;
+  --ss-success-soft: #0b3a22;
+  --ss-success-text: #bbf7d0;
+  --ss-warning: #fbbf24;
+  --ss-warning-soft: #4a2a06;
+  --ss-warning-text: #fde68a;
+  --ss-danger: #f87171;
+  --ss-danger-soft: #4c1414;
+  --ss-danger-text: #fecaca;
+  --rl-info-soft: #0c3a57;
+  --rl-info-text: #bae6fd;
+
+  --ss-shadow-hero:
+    0 0 0 1px rgb(190 240 235 / 10%), 0 30px 60px -12px rgb(0 0 0 / 60%);
+  --ss-shadow-satellite:
+    0 0 0 1px rgb(190 240 235 / 12%), 0 14px 32px -8px rgb(0 0 0 / 60%);
+  --ss-shadow-card: 0 0 0 1px rgb(190 240 235 / 9%);
+  --ss-term-bg: #071012;
+}
+
+/* The fade crop (the `fade-crop` gold): a window a full gutter in from
+   the stage's top and sides runs off its foot, and this wrapper's mask
+   fades it out over the last stretch. */
+.rl .rl-fade {
+  --rl-fade: 150px;
+  position: absolute;
+  inset: 0;
+  padding: 16px 16px 0;
+  mask-image: linear-gradient(
+    to bottom,
+    #000 calc(100% - var(--rl-fade)),
+    transparent
+  );
+  mask-repeat: no-repeat;
+}
+
+/* A status pill, as GitHub shows a pull request's state and a review's
+   verdict */
+.rl .rl-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--ss-radius-pill);
+  font-family: var(--ss-font);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
+}
+
+.rl .rl-label[data-tone="success"] {
+  background: var(--ss-success-soft);
+  color: var(--ss-success-text);
+}
+.rl .rl-label[data-tone="danger"] {
+  background: var(--ss-danger-soft);
+  color: var(--ss-danger-text);
+}
+.rl .rl-label[data-tone="warning"] {
+  background: var(--ss-warning-soft);
+  color: var(--ss-warning-text);
+}
+.rl .rl-label[data-tone="info"] {
+  background: var(--rl-info-soft);
+  color: var(--rl-info-text);
+}
+.rl .rl-label[data-tone="neutral"] {
+  background: var(--ss-ink-2);
+  color: var(--ss-text);
+}
+.rl .rl-label[data-tone="approved"] {
+  background: var(--ss-accent);
+  color: var(--rl-on-accent);
+}
+
+/* The window's address bar: readable, though the demo is a picture */
+.rl .ss-window__url {
+  color: var(--ss-text);
+}

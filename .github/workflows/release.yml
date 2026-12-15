@@ -1,0 +1,143 @@
+# Releases the project, then builds the website (site/) and publishes it to
+# GitHub Pages at the custom domain in site/build.ts. Runs on every push to
+# main, or by hand.
+#
+# 1. release: semantic-release reads the Conventional Commits since the last
+#    tag (.releaserc.json). If they call for one, it bumps the version in
+#    package.json, writes CHANGELOG.md, commits both back to main as
+#    "chore(release): x.y.z [skip ci]", tags vX.Y.Z and makes a GitHub
+#    release. The first release is 1.0.0.
+# 2. build: checks out the commit the release left (the release commit, or
+#    the pushed one when there was nothing to release), so the page shows
+#    the current version, and builds the site.
+# 3. deploy: publishes it.
+#
+# Node and pnpm come from devEngines in package.json.
+name: Release and website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Read-only by default; each job asks for what it needs.
+permissions:
+  contents: read
+
+# One run at a time on main, so two releases never race; a newer run waits.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # Push the release commit and tag, and create the GitHub release.
+      contents: write
+      # Comment on the issues and pull requests a release includes.
+      issues: write
+      pull-requests: write
+    outputs:
+      sha: ${{ steps.head.outputs.sha }}
+      version: ${{ steps.head.outputs.version }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Every commit and tag, so semantic-release can find the last one.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Release
+        run: pnpm release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+
+      # The commit to build: semantic-release's release commit when it made
+      # one, else the one that was pushed.
+      - name: Note the release
+        id: head
+        run: |
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "version=$(node -p 'require("./package.json").version')" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build the website
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # Configure Pages reads the site's settings; it writes nothing.
+      pages: read
+    steps:
+      - name: Check out the released commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release.outputs.sha }}
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Configure Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      # Prettier, ESLint, the skill's Python and the TypeScript type-check.
+      - name: Check
+        run: pnpm check
+
+      - name: Build
+        run: pnpm site:build
+
+      - name: Upload
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site/dist/
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    # Publishing the artifact needs both, and only this job has them.
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

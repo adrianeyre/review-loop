@@ -1,0 +1,232 @@
+/* The hero demo, on the page's own ground (no plate): the pull request's
+   page fills the column, a hair in from its top and sides for its shadow,
+   and fades out at its foot over the timeline's filler (the `fade-crop`
+   layout). The coder's terminal comes forward over the lower half, one
+   gutter from the stage's right and bottom. */
+.hero-demo {
+  & .ss-stage {
+    --gutter: 16px;
+    overflow: hidden;
+    background: transparent;
+  }
+
+  /* Runs 40px past the stage's foot, inside the fade */
+  .hero-window {
+    height: calc(100% + 40px);
+    box-shadow: var(--ss-shadow-ground);
+  }
+
+  .hero-page {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 18px 22px;
+    background: var(--ss-surface);
+  }
+
+  .hero-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 0 2px 14px;
+  }
+
+  .hero-title {
+    color: var(--ss-text-strong);
+    font-size: 17px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .hero-tabs {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 0 2px 10px;
+    border-bottom: 1px solid var(--ss-line);
+  }
+
+  .hero-tab {
+    color: var(--ss-text-strong);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .hero-timeline {
+    display: flex;
+    flex-direction: column;
+    padding-top: 6px;
+  }
+
+  .hero-entry {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 12px;
+    padding: 9px 2px;
+  }
+
+  .hero-card {
+    display: grid;
+    gap: 7px;
+    min-width: 0;
+    padding: 10px 12px;
+    border-radius: var(--ss-radius-md);
+    background: var(--ss-surface);
+    box-shadow: var(--ss-shadow-card);
+  }
+
+  .hero-card-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    font-size: 12px;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .hero-who {
+    color: var(--ss-text-strong);
+    font-weight: 600;
+  }
+
+  .hero-heading {
+    overflow: hidden;
+    color: var(--ss-text);
+    text-overflow: ellipsis;
+  }
+
+  .hero-card-head .rl-label {
+    margin-left: auto;
+  }
+
+  .hero-finding {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: var(--ss-danger);
+  }
+
+  .hero-finding svg {
+    flex: none;
+    margin-top: 1px;
+  }
+
+  .hero-finding-text {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .hero-finding-title {
+    color: var(--ss-text-strong);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .hero-path {
+    color: var(--ss-text-faint);
+    font-family: var(--ss-mono);
+    font-size: 10.5px;
+  }
+
+  .hero-reply {
+    margin: 0;
+    color: var(--ss-text);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .hero-filler {
+    display: grid;
+    align-content: center;
+    gap: 8px;
+  }
+
+  /* The notice, as a corner toast */
+  .hero-notice {
+    position: absolute;
+    top: 18px;
+    right: 22px;
+  }
+
+  /* The coder's terminal, in front of the timeline */
+  .hero-live {
+    position: absolute;
+    right: 32px;
+    bottom: 28px;
+    z-index: 2;
+    width: 372px;
+    height: 148px;
+    opacity: 0;
+    will-change: transform;
+    transform: translateY(12px) scale(0.98);
+    transition:
+      opacity 0.3s ease,
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .hero-live[data-show] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hero-live-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .hero-live-line {
+    display: flex;
+    gap: 1ch;
+    color: var(--rl-term-text);
+    white-space: pre;
+  }
+
+  .hero-live-mark {
+    width: 1ch;
+    color: var(--ss-term-dim);
+  }
+
+  .hero-live-line[data-ok] .hero-live-mark {
+    color: var(--ss-term-ok);
+  }
+
+  /* Compact: one finding, shorter headings, the notice under the title and
+     the terminal across the column */
+  & .ss-stage[data-layout="compact"] .rl-fade {
+    --rl-fade: 110px;
+  }
+
+  & .ss-stage[data-layout="compact"] .hero-page {
+    padding: 14px;
+  }
+
+  & .ss-stage[data-layout="compact"] .hero-title {
+    font-size: 15px;
+  }
+
+  & .ss-stage[data-layout="compact"] .hero-finding-title {
+    white-space: normal;
+  }
+
+  & .ss-stage[data-layout="compact"] .hero-notice {
+    top: auto;
+    right: 14px;
+    bottom: 64px;
+  }
+
+  & .ss-stage[data-layout="compact"] .hero-live {
+    right: 24px;
+    left: 24px;
+    width: auto;
+    height: 136px;
+  }
+
+  & .ss-stage[data-layout="compact"] .hero-live-line {
+    font-size: 11px;
+  }
+}

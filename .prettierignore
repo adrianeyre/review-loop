@@ -1,0 +1,12 @@
+pnpm-lock.yaml
+CHANGELOG.md
+
+# Built output.
+site/dist/
+
+# Vendored as published, so it stays byte-identical with its source.
+site/stageshow/
+
+# The skill's prompts, briefs and help are prose the models and Claude Code
+# read; their wrapping and tables are deliberate.
+.claude/

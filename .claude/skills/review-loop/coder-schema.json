@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["replies", "summary", "checks"],
+  "properties": {
+    "replies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "status", "reply"],
+        "properties": {
+          "id": { "type": "string", "description": "The finding's id from findings.json" },
+          "status": { "type": "string", "enum": ["fixed", "declined"] },
+          "reply": { "type": "string", "description": "One line: what changed, or why not (with evidence)" }
+        }
+      }
+    },
+    "summary": { "type": "string", "description": "One line on what this round changed" },
+    "checks": { "type": "string", "description": "Which checks ran and their result, or which couldn't run and why" }
+  }
+}
