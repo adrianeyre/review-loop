@@ -182,7 +182,7 @@ A provider given as an option outranks a saved model from another provider: with
 
 ## What the reviewer checks
 
-Every round, in this order: **correctness**, **security and vulnerabilities**, breakage, tests, your repo's own standards (read from `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` and its CI workflows), maintainability and dependency bumps.
+Every round, in this order: **correctness**, **security and vulnerabilities**, breakage, tests, your repo's own standards (read from `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` and its CI workflows), **performance**, **good coding practice** and dependency bumps.
 
 ### Security and vulnerability review
 
@@ -207,6 +207,15 @@ The coder fixes security findings at the root and adds a test that proves the at
 
 The review is a strong extra pair of eyes, not a replacement for a dedicated scanner or a human security review on sensitive changes. Pair it with your CI's dependency and secret scanning.
 
+### Performance and good coding practice
+
+The reviewer also looks for:
+
+- **Performance**: a query or API call per item in a loop, missing pagination, slow algorithms on data that grows, async calls that could run together, blocking work, memory that's never released, repeated work and heavy front-end changes.
+- **Good coding practice**: unclear names, duplication, dead code, swallowed errors, bypassed types and tangled structure.
+
+These findings are titled `Performance: …` or `Best practice: …`. **They never block approval**: the script always posts them as `[nit]`, whatever the model says. When the reviewer requests changes for another reason, the coder also fixes the cheap, safe ones and replies to the rest. A real bug or breakage is still raised as one, and can be must-fix.
+
 ### Outdated packages and actions
 
 After each review, the loop checks dependency versions itself:
@@ -220,7 +229,7 @@ By default only the `package.json` and workflow files the PR adds or changes are
 
 ## What you'll see on the PR
 
-- **The reviewer's review each round**: `🤖 ChatGPT review: round N of 10`, with inline `[must-fix]` or `[nit]` findings (security ones titled `Security: …`), a security line in the summary, and the verdict.
+- **The reviewer's review each round**: `🤖 ChatGPT review: round N of 10`, with inline `[must-fix]` or `[nit]` findings (titled `Security: …`, `Performance: …` or `Best practice: …` where they apply), a security line and a performance line in the summary, and the verdict.
 - **The coder's reply on every finding** (`🛠️ Claude: Fixed in abc1234: …` or `🛠️ Claude: Not changed: …`) and its fix commits.
 - **Threads resolved by the reviewer** once it agrees they're addressed. The coder never resolves them.
 - **A `📦 Dependency versions` comment** when npm packages or GitHub Actions aren't on their latest version, updated each round. It never blocks approval.

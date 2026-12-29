@@ -65,12 +65,20 @@ A finding that blocks approval: a bug, breakage, an exploitable security vulnera
 _Avoid_: blocker, critical, required
 
 **nit**:
-A finding that doesn't block approval: style, preference or a small improvement.
+A finding that doesn't block approval: performance, good coding practice, style, preference or a small improvement. Short for nitpick.
 _Avoid_: minor, suggestion, optional
 
 **security finding**:
 A finding about a security weakness or vulnerability, titled `Security: …`, naming the weakness (with its CWE number where known) and the concrete attack. An exploitable one is must-fix.
 _Avoid_: vuln, security issue
+
+**performance finding**:
+A finding about code that's slower or uses more resources than it needs to, titled `Performance: …`. Always a nit.
+_Avoid_: perf issue, optimisation
+
+**best practice finding**:
+A finding about good coding practice, such as clarity, duplication, error handling or structure, titled `Best practice: …`. Always a nit.
+_Avoid_: code smell, quality issue
 
 **standards digest**:
 A short summary of a repository's own rules (from `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` and its CI), each tagged blocking or nit, that the reviewer judges against and the coder follows.

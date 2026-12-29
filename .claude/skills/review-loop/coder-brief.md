@@ -25,6 +25,8 @@ Read the surrounding code before deciding anything. Then:
 
 **Security findings** (titled `Security: …`) are fixed at the root, never hidden: validate or escape at the boundary, use parameterised queries, the framework's own escaping, auth middleware, safe parsers, constant-time comparisons and pinned versions, as the finding needs. Add a test that proves the attack no longer works when the repo tests comparable code. If a secret was committed, remove it from the code and say in your reply that it must be **rotated**, because it stays in the Git history. Don't add new security problems while fixing something else: no new secrets, `shell=True`, disabled TLS checks or widened permissions.
 
+**Performance and good coding practice findings** (titled `Performance: …` or `Best practice: …`) are always nits, so treat them as such: fix the cheap, safe ones and keep the behaviour the same. Decline the ones that need a redesign or add complexity for little gain, and say why.
+
 Stay in scope: change only what the findings need. No drive-by refactors or reformatting of untouched code.
 
 ## 3. Run the checks

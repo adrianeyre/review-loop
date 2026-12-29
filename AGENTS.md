@@ -49,7 +49,7 @@ Every script also has `--help`. For example, `python3 .claude/skills/review-loop
 ## Rules
 
 - **The skill's Python uses the standard library only.** It runs wherever Claude Code does, with no install step. It shells out to `gh`, `git`, `codex` and `claude`.
-- **The script owns the verdict.** It's never the model's free text: any must-fix finding, or an earlier must-fix still open, means changes requested. The dependency versions comment never affects it.
+- **The script owns the verdict.** It's never the model's free text: any must-fix finding, or an earlier must-fix still open, means changes requested. Performance and best practice findings are always nits, which the script enforces by title. The dependency versions comment never affects it.
 - **The loop never merges, closes, force-pushes, dismisses reviews or resolves threads for the coder.** Keep it that way.
 - **Secrets stay out of argv and logs.** The Gateway Key reaches Claude Code through a `0600` settings file and Codex through an environment variable. Never print a key, and never write one to `~/.claude/settings.json` on the user's behalf.
 - **Settings live in the `env` block of `~/.claude/settings.json`.** A new setting needs all of the following:

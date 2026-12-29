@@ -19,6 +19,7 @@ exits 0 (approved), 2 (changes requested), 3 (could not review) or 1 (error).
 
 The script, not the model, owns the verdict: any must-fix finding, or a prior
 must-fix thread the reviewer says is still open, means REQUEST_CHANGES.
+Performance and best practice findings are always nits, so they never do.
 
 Every review this posts carries a hidden `<!-- review-loop:round ... -->`
 marker, and each hand-off an `<!-- review-loop:end ... -->` marker; `status`
@@ -63,6 +64,8 @@ LOCKFILE_RE = re.compile(
     r"Cargo\.lock|poetry\.lock|uv\.lock|Pipfile\.lock|Gemfile\.lock|composer\.lock|packages\.lock\.json)$")
 MARKER_RE = re.compile(r"<!-- review-loop:(round|end)\s+([^>]*?)\s*-->")
 FINDING_MARK = "<!-- review-loop:finding -->"
+# Titles of findings that inform but never block, whatever severity the model gives them.
+ADVISORY_RE = re.compile(r"\W*(performance|best practice)\s*:", re.I)
 
 PROMPT_FILE = HERE.parent / "reviewer-prompt.md"
 SCHEMA = json.loads((HERE.parent / "review-schema.json").read_text())
@@ -138,6 +141,13 @@ def is_loop_thread(t):
 def thread_severity(t):
     first = (t["comments"]["nodes"] or [{}])[0].get("body") or ""
     return "must-fix" if "**[must-fix]**" in first else "nit"
+
+
+def finding_severity(f):
+    """A new finding's severity. Performance and best practice findings are always nits: they never block."""
+    if ADVISORY_RE.match(f.get("title") or ""):
+        return "nit"
+    return "must-fix" if f.get("severity") == "must-fix" else "nit"
 
 
 def resolve_thread(thread_id):
@@ -268,7 +278,7 @@ def render_prompt(ctx, digest, rnd, rounds, reviewer, coder):
              f"Head: {pr['head']['sha']}")
     p.append(f"Review round: {rnd} of at most {rounds}.")
     p.append(f"\n## Description\n{pr.get('body') or '(none)'}")
-    p.append(f"\n## Repo standards digest\n{digest or '(none gathered: judge on correctness, breakage, security and tests only)'}")
+    p.append(f"\n## Repo standards digest\n{digest or '(none gathered: judge on correctness, breakage, security and tests, with performance and good coding practice as nits)'}")
     p.append(f"\n## CI checks\n{ctx['checks'] or '(none reported)'}")
     loop = [t for t in ctx["threads"] if is_loop_thread(t)]
     other = [t for t in ctx["threads"] if not is_loop_thread(t)]
@@ -422,13 +432,15 @@ def cmd_review(args):
                      and verdicts.get(tid, {}).get("status", "still_open") == "still_open"]
     to_resolve = [tid for tid, v in verdicts.items() if v.get("status") in ("addressed", "withdrawn")]
 
-    must = [f for f in findings if f.get("severity") == "must-fix"]
-    nits = [f for f in findings if f.get("severity") != "must-fix"]
+    for f in findings:
+        f["severity"] = finding_severity(f)
+    must = [f for f in findings if f["severity"] == "must-fix"]
+    nits = [f for f in findings if f["severity"] == "nit"]
     event = ("COMMENT" if ans["verdict"] == "cannot_review" else
              "REQUEST_CHANGES" if must or still_open_mf else "APPROVE")
 
     comments = [{"path": f["path"], "line": f.get("line"), "side": f.get("side") or "RIGHT",
-                 "body": f"{FINDING_MARK}\n**[{f.get('severity', 'nit')}]** **{(f.get('title') or '').strip()}**"
+                 "body": f"{FINDING_MARK}\n**[{f['severity']}]** **{(f.get('title') or '').strip()}**"
                          f"\n\n{f.get('comment', '')}"} for f in findings]
     sha = ctx["pr"]["head"]["sha"]
     body = [f"## 🤖 {name} review: round {rnd} of {rounds}",
