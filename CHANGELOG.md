@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.0](https://github.com/adrianeyre/review-loop/compare/v1.2.0...v1.3.0) (2026-12-29)
+
+### Features
+
+* check pull requests and show everything the reviewer covers ([5ebd32e](https://github.com/adrianeyre/review-loop/commit/5ebd32e048677437f41fc4347cc4bb81d5d7f908)), references [#8](https://github.com/adrianeyre/review-loop/issues/8) [#9](https://github.com/adrianeyre/review-loop/issues/9) [#7](https://github.com/adrianeyre/review-loop/issues/7) [#10](https://github.com/adrianeyre/review-loop/issues/10)
+
 ## [1.2.0](https://github.com/adrianeyre/review-loop/compare/v1.1.1...v1.2.0) (2026-12-29)
 
 ### Features
