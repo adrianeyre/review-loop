@@ -11,7 +11,7 @@
 
 `/review-loop` is a [Claude Code](https://claude.com/claude-code) skill. An AI **reviewer** reviews a GitHub pull request, every open PR in a repo, or every open PR in an org. While it requests changes, an AI **coder** reads the findings, fixes what's right, replies to every finding and pushes. Then the reviewer reviews again. The loop stops when the reviewer **approves**, or after **10 rounds** (configurable). At that point the PR is labelled `needs-human-review` for a person to take over.
 
-Every review covers **correctness, security and vulnerabilities**, breakage, tests and your repo's own standards. By default **ChatGPT reviews** and **Claude codes**. Either role can be any AI provider [AI Office](https://ai-office.adrianeyre.co.uk) serves: ChatGPT, Claude, Grok, Gemini, DeepSeek, Z.ai, MiniMax, Kimi, Qwen, OpenRouter or Ollama.
+Every review covers **correctness, security and vulnerabilities**, breakage, tests and your repo's own standards. It also comments on **performance and good coding practice**, without ever blocking on them. By default **ChatGPT reviews** and **Claude codes**. Either role can be any AI provider [AI Office](https://ai-office.adrianeyre.co.uk) serves: ChatGPT, Claude, Grok, Gemini, DeepSeek, Z.ai, MiniMax, Kimi, Qwen, OpenRouter or Ollama.
 
 Website: <https://review-loop.adrianeyre.co.uk> · Terms: [GLOSSARY.md](GLOSSARY.md) · For AI agents: [AGENTS.md](AGENTS.md)
 
@@ -28,6 +28,7 @@ Website: <https://review-loop.adrianeyre.co.uk> · Terms: [GLOSSARY.md](GLOSSARY
 - [Settings](#settings)
 - [How it works](#how-it-works)
 - [Security and vulnerability review](#security-and-vulnerability-review)
+- [Performance and good coding practice](#performance-and-good-coding-practice)
 - [Outdated packages and actions](#outdated-packages-and-actions)
 - [What you'll see on the PR](#what-youll-see-on-the-pr)
 - [Repository layout](#repository-layout)
@@ -309,6 +310,26 @@ How findings are handled:
 
 The review is a strong extra pair of eyes, not a replacement for dedicated scanning (dependency, secret and code scanning in CI) or a human security review of sensitive changes.
 
+## Performance and good coding practice
+
+The reviewer also comments on how well the change will run and how easy it will be to look after:
+
+| Area                     | What it looks for                                                                                                    |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| Data access              | A query or API call per item in a loop (N+1), missing pagination, fetching more than is used, queries with no index. |
+| Algorithms and waiting   | Nested loops over data that grows, async calls that could run together, blocking work on a request path.             |
+| Memory and repeated work | Loading everything where streaming would do, listeners or connections never released, the same result fetched twice. |
+| Front end and CI         | Avoidable re-renders, heavy new dependencies, missing caching.                                                       |
+| Clarity and structure    | Misleading names, functions doing several jobs, duplication, dead code, logic in the wrong layer.                    |
+| Errors and types         | Swallowed errors, bypassed type checks, hidden side effects.                                                         |
+
+How findings are handled:
+
+- **They're labelled.** Each is titled `Performance: …` or `Best practice: …`.
+- **They never block approval.** The script always posts them as `[nit]`, whatever severity the model gives, so they can't fail a review.
+- **The coder fixes the cheap ones.** When the reviewer requests changes for another reason, the coder also fixes the cheap, safe ones and replies to the rest. If the PR is approved, they stay as comments for you to act on or ignore.
+- **Real bugs still count.** A slow query that times out, or a swallowed error that loses data, is raised as a bug and can be must-fix.
+
 ## Outdated packages and actions
 
 After each review, the loop checks dependency versions itself. It doesn't leave this to the model.
@@ -335,7 +356,7 @@ By default only the files the PR adds or changes are checked. Set `REVIEW_LOOP_O
 
 ## What you'll see on the PR
 
-- **A review every round**, headed `🤖 ChatGPT review: round N of 10`, with inline `[must-fix]` and `[nit]` findings (security ones titled `Security: …`), a security line in the summary, and the verdict.
+- **A review every round**, headed `🤖 ChatGPT review: round N of 10`, with inline `[must-fix]` and `[nit]` findings (titled `Security: …`, `Performance: …` or `Best practice: …` where they apply), a security line and a performance line in the summary, and the verdict.
 - **The coder's reply on every finding** (`🛠️ Claude: Fixed in abc1234: …` or `🛠️ Claude: Not changed: …`), and its fix commits.
 - **Threads resolved by the reviewer** once it agrees they're addressed.
 - **A `📦 Dependency versions` comment** when npm packages or GitHub Actions aren't on their latest version, updated each round. It never blocks approval.

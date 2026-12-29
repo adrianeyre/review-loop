@@ -346,7 +346,10 @@
               <svg class="icon" aria-hidden="true">
                 <use href="#i-shield-check" />
               </svg>
-              <span><strong>Security review</strong> on every PR</span>
+              <span
+                ><strong>Security and performance</strong> checked on every
+                PR</span
+              >
             </li>
             <li>
               <svg class="icon" aria-hidden="true">
@@ -393,7 +396,8 @@
                 It checks correctness, security and vulnerabilities against the
                 diff, the changed files, CI and your repo's own standards, and
                 posts a GitHub review with inline <code>must-fix</code> and
-                <code>nit</code> findings.
+                <code>nit</code> findings. It comments on performance and good
+                coding practice too.
               </p>
             </li>
             <li>
@@ -554,6 +558,65 @@
             A strong extra pair of eyes, not a replacement for dependency,
             secret and code scanning in CI, or a human security review of
             sensitive changes.
+          </p>
+        </div>
+      </section>
+
+      <section id="practice" class="section" aria-labelledby="practice-title">
+        <div class="container">
+          <div class="section-head">
+            <p class="kicker">Performance and good coding practice</p>
+            <h2 id="practice-title">
+              Comments on speed and style, never a block
+            </h2>
+            <p class="section-intro">
+              The reviewer also comments on how well the change will run and how
+              easy it will be to look after. These findings are titled
+              <code>Performance: …</code> or <code>Best practice: …</code> and
+              are always a <code>nit</code>, so they never stop an approval.
+            </p>
+          </div>
+          <ul class="requirements security-grid">
+            <li class="card">
+              <p>
+                <strong>Data access</strong>: A query or API call per item in a
+                loop, missing pagination, fetching more than is used.
+              </p>
+            </li>
+            <li class="card">
+              <p>
+                <strong>Algorithms</strong>: Nested loops and repeated searches
+                over data that grows.
+              </p>
+            </li>
+            <li class="card">
+              <p>
+                <strong>Waiting</strong>: Async calls that could run together,
+                and blocking work on a request path.
+              </p>
+            </li>
+            <li class="card">
+              <p>
+                <strong>Memory and repeated work</strong>: Files loaded whole,
+                connections never released, the same result fetched twice.
+              </p>
+            </li>
+            <li class="card">
+              <p>
+                <strong>Clarity and structure</strong>: Misleading names,
+                duplication, dead code, functions doing several jobs.
+              </p>
+            </li>
+            <li class="card">
+              <p>
+                <strong>Errors and types</strong>: Swallowed errors, bypassed
+                type checks, hidden side effects.
+              </p>
+            </li>
+          </ul>
+          <p class="note">
+            A real bug, such as a query that times out or a swallowed error that
+            loses data, is still raised as one and can be <code>must-fix</code>.
           </p>
         </div>
       </section>
@@ -1336,8 +1399,9 @@ cp -R {{REPO_NAME}}/.claude/skills/review-loop ~/.claude/skills/
             <li>
               <strong>A review every round</strong>, headed
               <code>🤖 ChatGPT review: round N of 10</code>, with inline
-              <code>[must-fix]</code> and <code>[nit]</code> findings, security
-              ones titled <code>Security: …</code>.
+              <code>[must-fix]</code> and <code>[nit]</code> findings, titled
+              <code>Security: …</code>, <code>Performance: …</code> or
+              <code>Best practice: …</code> where they apply.
             </li>
             <li>
               <strong>The coder's reply on every finding</strong>
@@ -1674,6 +1738,7 @@ cp -R {{REPO_NAME}}/.claude/skills/review-loop ~/.claude/skills/
           <ul>
             <li><a href="#how">How it works</a></li>
             <li><a href="#security">Security review</a></li>
+            <li><a href="#practice">Performance and practice</a></li>
             <li><a href="#versions">Dependency versions</a></li>
             <li><a href="#requirements">Requirements</a></li>
             <li><a href="#install">Install</a></li>
