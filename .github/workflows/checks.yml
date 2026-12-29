@@ -1,0 +1,53 @@
+# Checks every pull request. release.yml calls it too, so main passes the same
+# checks before anything is released or published.
+#
+# Node and pnpm come from devEngines in package.json.
+name: Checks
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# A newer push to a pull request replaces the run before it. A run for a
+# release has a group of its own, so nothing cancels it.
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # Prettier, ESLint, the skill's Python and the TypeScript type-check.
+      - name: Check
+        run: pnpm check
+
+      - name: Build the website
+        run: pnpm site:build
+
+      # In the Chrome that GitHub's Ubuntu runners come with.
+      - name: Check the website's accessibility
+        run: pnpm site:a11y

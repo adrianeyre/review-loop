@@ -46,6 +46,8 @@
   --success: #15803d;
   --success-soft: #f0fdf4;
   --gradient: linear-gradient(135deg, #14b8a6, #0369a1);
+  /* Dark enough for white text all the way along. */
+  --gradient-text: linear-gradient(135deg, #0f766e, #075985);
   --headline-accent: #0f766e;
   --spark: #fbbf24;
   --glow-1: rgb(20 184 166 / 18%);
@@ -397,8 +399,9 @@ pre:focus-visible {
   box-shadow: none;
 }
 
+/* Darker, not lighter, so its white text keeps its contrast. */
 .button-ghost-inverse:hover {
-  background: rgb(255 255 255 / 12%);
+  background: rgb(4 47 46 / 35%);
   border-color: #ffffff;
   color: #ffffff;
 }
@@ -518,7 +521,7 @@ pre:focus-visible {
 
 /* Without JavaScript, a phone's navigation wraps under the logo. With it,
    it folds behind the menu button. */
-@media (max-width: 52rem) {
+@media (max-width: 65rem) {
   .no-js .header-inner {
     flex-wrap: wrap;
     padding-block: 0.5rem;
@@ -851,7 +854,7 @@ pre:focus-visible {
   width: 2rem;
   height: 2rem;
   border-radius: 10px;
-  background: var(--gradient);
+  background: var(--gradient-text);
   color: #ffffff;
   font-size: 0.95rem;
   font-weight: 700;
@@ -1173,12 +1176,22 @@ td:first-child {
   color: var(--text);
 }
 
+/* A row's own heading: a plain cell, in the text colour. */
+tbody th {
+  background: none;
+  font-size: inherit;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: normal;
+}
+
 td[rowspan] {
   vertical-align: middle;
   border-left: 1px solid var(--border);
 }
 
-tbody tr:last-child td {
+tbody tr:last-child :is(th, td) {
   border-bottom: 0;
 }
 
@@ -1517,6 +1530,8 @@ td code {
   padding: clamp(4rem, 8vw, 6rem) 0;
 }
 
+/* The glow and the grid are faint so that white text stays above 4.5:1
+   wherever it sits on them: `pnpm site:a11y` measures it. */
 .cta-inner {
   position: relative;
   isolation: isolate;
@@ -1526,10 +1541,10 @@ td code {
   background:
     radial-gradient(
       30rem 18rem at 90% 0%,
-      rgb(255 255 255 / 16%),
+      rgb(255 255 255 / 8%),
       transparent 70%
     ),
-    linear-gradient(135deg, #0f766e, #075985);
+    var(--gradient-text);
   color: #ffffff;
   text-align: center;
   box-shadow: var(--shadow-lg);
@@ -1541,8 +1556,8 @@ td code {
   inset: 0;
   z-index: -1;
   background-image:
-    linear-gradient(rgb(255 255 255 / 7%) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 7%) 1px, transparent 1px);
+    linear-gradient(rgb(255 255 255 / 4%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 4%) 1px, transparent 1px);
   background-size: 40px 40px;
   mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
   -webkit-mask-image: radial-gradient(
@@ -1560,7 +1575,7 @@ td code {
 .cta-inner p {
   margin: 0 auto 2rem;
   max-width: 32rem;
-  color: #e0e7ff;
+  color: #ffffff;
   font-size: 1.125rem;
 }
 

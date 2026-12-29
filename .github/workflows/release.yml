@@ -1,16 +1,18 @@
-# Releases the project, then builds the website (site/) and publishes it to
+# Checks and releases the project, then builds the website (site/) and publishes it to
 # GitHub Pages at the custom domain in site/build.ts. Runs on every push to
-# main, or by hand.
+# main, or by hand. Each job needs the one before it, so a failing check stops
+# the release and the deployment.
 #
-# 1. release: semantic-release reads the Conventional Commits since the last
+# 1. checks: the same checks a pull request gets (checks.yml).
+# 2. release: semantic-release reads the Conventional Commits since the last
 #    tag (.releaserc.json). If they call for one, it bumps the version in
 #    package.json, writes CHANGELOG.md, commits both back to main as
 #    "chore(release): x.y.z [skip ci]", tags vX.Y.Z and makes a GitHub
 #    release. The first release is 1.0.0.
-# 2. build: checks out the commit the release left (the release commit, or
+# 3. build: checks out the commit the release left (the release commit, or
 #    the pushed one when there was nothing to release), so the page shows
 #    the current version, and builds the site.
-# 3. deploy: publishes it.
+# 4. deploy: publishes it.
 #
 # Node and pnpm come from devEngines in package.json.
 name: Release and website
@@ -30,8 +32,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  checks:
+    name: Checks
+    uses: ./.github/workflows/checks.yml
+
   release:
     name: Release
+    needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -112,10 +119,6 @@ jobs:
 
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-
-      # Prettier, ESLint, the skill's Python and the TypeScript type-check.
-      - name: Check
-        run: pnpm check
 
       - name: Build
         run: pnpm site:build

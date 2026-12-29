@@ -27,12 +27,14 @@ Website: <https://review-loop.adrianeyre.co.uk> · Terms: [GLOSSARY.md](GLOSSARY
 - [AI providers](#ai-providers)
 - [Settings](#settings)
 - [How it works](#how-it-works)
+- [What it reviews](#what-it-reviews)
 - [Security and vulnerability review](#security-and-vulnerability-review)
 - [Performance and good coding practice](#performance-and-good-coding-practice)
 - [Outdated packages and actions](#outdated-packages-and-actions)
 - [What you'll see on the PR](#what-youll-see-on-the-pr)
 - [Repository layout](#repository-layout)
 - [The website](#the-website)
+- [Checks](#checks)
 - [Releases](#releases)
 
 ---
@@ -280,6 +282,32 @@ A provider given as an option outranks a saved model from another provider. With
 
 The loop's state lives in hidden markers on the PR, so an interrupted run carries on at the right round. **The skill never merges, closes, force-pushes or dismisses a review.** Merging is always left to you.
 
+## What it reviews
+
+Every round, the reviewer works through these areas, most important first:
+
+| Area                                                               | What it looks for                                                                                                | Can it block approval?                                                 |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Correctness                                                        | Whether the change does what the PR says; logic errors, edge cases, unhandled errors and race conditions.        | Yes                                                                    |
+| [Security and vulnerabilities](#security-and-vulnerability-review) | Injection, missing authorisation, committed secrets, vulnerable packages and more, on every PR.                  | Yes, when exploitable, or for a committed secret                       |
+| Breakage                                                           | Existing callers, types, config and data contracts, and CI checks the change makes fail.                         | Yes                                                                    |
+| Tests                                                              | New behaviour or fixes without tests, where the repository tests comparable code; security fixes without a test. | Yes, when a required test is missing                                   |
+| The repository's own standards                                     | Breaches of the standards digest: the rules in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` and CI.               | Only rules tagged blocking                                             |
+| [Performance](#performance-and-good-coding-practice)               | Repeated queries, slow algorithms, blocking work, growing memory and missing caching.                            | Never                                                                  |
+| [Good coding practice](#performance-and-good-coding-practice)      | Unclear names, duplication, dead code, swallowed errors, bypassed types and tangled structure.                   | Never                                                                  |
+| Dependency bumps                                                   | Breaking changes that affect how the repository uses the package, and known vulnerabilities.                     | Yes, when a bump breaks something or adds an exploitable vulnerability |
+
+Each finding is one of two kinds:
+
+- **`must-fix`** blocks approval. While one is open, the verdict is changes requested.
+- **`nit`**, short for nitpick, doesn't. It's a small improvement to take or leave.
+
+What the reviewer reads: the PR's title, description and diff, the changed files in full where they fit, CI results, the standards digest (a short summary of your repo's own rules) and earlier review threads with the coder's replies.
+
+What it doesn't do: it doesn't run the code, and it doesn't replace dedicated scanning or a human review of sensitive changes.
+
+The separate `📦 Dependency versions` comment ([below](#outdated-packages-and-actions)) comes from the script, not the reviewer, and never affects the verdict.
+
 ## Security and vulnerability review
 
 Every PR gets a security pass, whatever it says it's about. The reviewer reads the diff as an attacker would. It follows untrusted input (requests, headers, uploads, webhooks, environment, CLI arguments, queue messages, model output) from where it enters to where it's used, and checks:
@@ -382,7 +410,8 @@ By default only the files the PR adds or changes are checked. Set `REVIEW_LOOP_O
 site/                            the website (not part of the skill)
 GLOSSARY.md                      the words this repository uses for its concepts
 AGENTS.md                        guidance for AI agents working on the repository (CLAUDE.md imports it)
-.github/workflows/release.yml    release, then build and publish the website
+.github/workflows/checks.yml     checks every pull request, and main before a release
+.github/workflows/release.yml    check, release, then build and publish the website
 ```
 
 ## The website
@@ -397,22 +426,32 @@ pnpm site:dev        # serve the page while you edit it
 pnpm site:build      # build it into site/dist/
 pnpm site:preview    # serve the build
 pnpm site:typecheck  # type-check the build, the page script and the demos
+pnpm site:a11y       # build it, then check it against WCAG 2.2 AA with axe-core (needs Chrome)
 pnpm site:images     # re-render the icons and share image from site/brand/ (needs Chrome)
 pnpm check           # Prettier, ESLint, the Python check and the type-check, as CI would
 ```
 
+`pnpm site:a11y` checks the page in light and dark mode at 320 and 1280 pixels wide, and fails on any WCAG 2.2 AA violation. It isn't part of `pnpm check`, which works without Chrome. It covers only part of WCAG, so check keyboard use, focus and reflow by hand.
+
+## Checks
+
+Every pull request runs [`.github/workflows/checks.yml`](.github/workflows/checks.yml): `pnpm check`, `pnpm site:build` and `pnpm site:a11y`. It has read-only permissions. The release workflow runs the same checks on `main` before it releases anything.
+
+To stop a pull request merging while they fail, make **Check and build** a required status check in the repository's branch rules.
+
 ## Releases
 
-Every push to `main` runs [`.github/workflows/release.yml`](.github/workflows/release.yml), which does three things in order:
+Every push to `main` runs [`.github/workflows/release.yml`](.github/workflows/release.yml), which does four things in order. If one fails, the rest don't run:
 
-1. **Release.** [semantic-release](https://semantic-release.gitbook.io) reads the [Conventional Commits](https://www.conventionalcommits.org) since the last tag. `fix:` means a patch, `feat:` a minor version and `feat!:` or `BREAKING CHANGE:` a major one. If they call for a release, it:
+1. **Check.** It runs the same [checks](#checks) as a pull request, so a broken commit is never released or published.
+2. **Release.** [semantic-release](https://semantic-release.gitbook.io) reads the [Conventional Commits](https://www.conventionalcommits.org) since the last tag. `fix:` means a patch, `feat:` a minor version and `feat!:` or `BREAKING CHANGE:` a major one. If they call for a release, it:
    - bumps `version` in `package.json` and writes `CHANGELOG.md`;
    - commits both back to `main` as `chore(release): x.y.z [skip ci]`;
    - tags `vX.Y.Z` and creates a GitHub release.
 
    The first release is **1.0.0**. The config is in [`.releaserc.json`](.releaserc.json).
 
-2. **Build.** It builds the website from the released commit, so the page shows the current version.
-3. **Deploy.** It publishes the site to GitHub Pages.
+3. **Build.** It builds the website from the released commit, so the page shows the current version.
+4. **Deploy.** It publishes the site to GitHub Pages.
 
 The release job pushes to `main` with the workflow's `GITHUB_TOKEN`. If `main` is protected, allow GitHub Actions to push to it.
