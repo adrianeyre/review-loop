@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.0](https://github.com/adrianeyre/review-loop/compare/v1.1.1...v1.2.0) (2026-12-29)
+
+### Features
+
+* review for performance and good coding practice ([0de5562](https://github.com/adrianeyre/review-loop/commit/0de5562097a7aef9b92a5b8c2ddfd9e642c97c76))
+
 ## [1.1.1](https://github.com/adrianeyre/review-loop/compare/v1.1.0...v1.1.1) (2026-12-15)
 
 ### Bug Fixes
