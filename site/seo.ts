@@ -47,6 +47,8 @@ export function llmsTxt(
 
 It needs AI Office (${aiOfficeUrl}) set up, with an AI Account for each provider used and an Owner-tool Gateway Key: every model call goes through AI Office's AI Gateway. Claude runs through Claude Code; every other provider through the Codex CLI.
 
+The reviewer covers correctness, security and vulnerabilities, breakage, tests, the repository's own standards, performance, good coding practice and dependency bumps. Performance and good coding practice findings are always nits and never block approval.
+
 Settings live in the \`env\` block of \`~/.claude/settings.json\` (\`REVIEW_LOOP_REVIEWER\`, \`REVIEW_LOOP_REVIEWER_MODEL\`, \`REVIEW_LOOP_REVIEWER_EFFORT\`, \`REVIEW_LOOP_CODER\`, \`REVIEW_LOOP_CODER_MODEL\`, \`REVIEW_LOOP_CODER_EFFORT\`, \`REVIEW_LOOP_MAX_ROUNDS\`, \`REVIEW_LOOP_PARALLEL\`, \`AI_OFFICE_URL\`, \`AI_OFFICE_GATEWAY_KEY\`); \`/review-loop setup\` saves the defaults and \`/review-loop config\` changes them.
 
 ## Links

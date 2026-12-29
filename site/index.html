@@ -235,6 +235,7 @@
         <nav class="site-nav" id="site-nav" aria-label="Sections">
           <ul class="nav-links">
             <li><a href="#how">How it works</a></li>
+            <li><a href="#reviews">What it reviews</a></li>
             <li><a href="#security">Security</a></li>
             <li><a href="#versions">Versions</a></li>
             <li><a href="#install">Install</a></li>
@@ -437,6 +438,140 @@
         </div>
       </section>
 
+      <section id="reviews" class="section" aria-labelledby="reviews-title">
+        <div class="container">
+          <div class="section-head">
+            <p class="kicker">What it reviews</p>
+            <h2 id="reviews-title">Everything the reviewer looks at</h2>
+            <p class="section-intro">
+              Every round, the reviewer works through these areas, most
+              important first. Some can stop an approval; others never do.
+            </p>
+          </div>
+          <div
+            class="table-wrap"
+            tabindex="0"
+            role="region"
+            aria-label="What the reviewer looks at"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Area</th>
+                  <th scope="col">What it looks for</th>
+                  <th scope="col">Can it block approval?</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Correctness</th>
+                  <td>
+                    Whether the change does what the PR says; logic errors, edge
+                    cases, unhandled errors and race conditions.
+                  </td>
+                  <td>Yes</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <a href="#security">Security and vulnerabilities</a>
+                  </th>
+                  <td>
+                    Injection, missing authorisation, committed secrets,
+                    vulnerable packages and more, on every PR.
+                  </td>
+                  <td>Yes, when exploitable, or for a committed secret</td>
+                </tr>
+                <tr>
+                  <th scope="row">Breakage</th>
+                  <td>
+                    Existing callers, types, config and data contracts, and CI
+                    checks the change makes fail.
+                  </td>
+                  <td>Yes</td>
+                </tr>
+                <tr>
+                  <th scope="row">Tests</th>
+                  <td>
+                    New behaviour or fixes without tests, where the repository
+                    tests comparable code; security fixes without a test.
+                  </td>
+                  <td>Yes, when a required test is missing</td>
+                </tr>
+                <tr>
+                  <th scope="row">The repository's own standards</th>
+                  <td>
+                    Breaches of the standards digest: the rules in
+                    <code>CLAUDE.md</code>, <code>AGENTS.md</code>,
+                    <code>CONTRIBUTING.md</code> and CI.
+                  </td>
+                  <td>Only rules tagged blocking</td>
+                </tr>
+                <tr>
+                  <th scope="row"><a href="#practice">Performance</a></th>
+                  <td>
+                    Repeated queries, slow algorithms, blocking work, growing
+                    memory and missing caching.
+                  </td>
+                  <td>Never</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <a href="#practice">Good coding practice</a>
+                  </th>
+                  <td>
+                    Unclear names, duplication, dead code, swallowed errors,
+                    bypassed types and tangled structure.
+                  </td>
+                  <td>Never</td>
+                </tr>
+                <tr>
+                  <th scope="row">Dependency bumps</th>
+                  <td>
+                    Breaking changes that affect how the repository uses the
+                    package, and known vulnerabilities.
+                  </td>
+                  <td>
+                    Yes, when a bump breaks something or adds an exploitable
+                    vulnerability
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout-grid">
+            <div class="callout">
+              <h3>Must-fix or nit</h3>
+              <p>
+                A <code>must-fix</code> finding blocks approval: while one is
+                open, the verdict is changes requested. A <code>nit</code>,
+                short for nitpick, doesn't: it's a small improvement to take or
+                leave.
+              </p>
+            </div>
+            <div class="callout">
+              <h3>What the reviewer reads</h3>
+              <p>
+                The PR's title, description and diff, the changed files in full
+                where they fit, CI results, the standards digest (a short
+                summary of your repo's own rules) and earlier review threads
+                with the coder's replies.
+              </p>
+            </div>
+            <div class="callout">
+              <h3>What it doesn't do</h3>
+              <p>
+                It doesn't run the code, and it doesn't replace dedicated
+                scanning or a human review of sensitive changes.
+              </p>
+            </div>
+          </div>
+          <p class="note">
+            The <a href="#versions">dependency versions comment</a> comes from
+            the script, not the reviewer, and never affects the verdict.
+          </p>
+        </div>
+      </section>
+
       <section
         id="security"
         class="section section-alt"
@@ -613,6 +748,12 @@
                 type checks, hidden side effects.
               </p>
             </li>
+            <li class="card">
+              <p>
+                <strong>Front end and CI</strong>: Avoidable re-renders, heavy
+                new dependencies, missing caching.
+              </p>
+            </li>
           </ul>
           <p class="note">
             A real bug, such as a query that times out or a swallowed error that
@@ -705,7 +846,8 @@
             </li>
             <li>
               <strong>Vulnerable versions still block</strong>: the security
-              review raises a version with a known CVE as must-fix.
+              review raises a version with a known vulnerability, as must-fix
+              when it's exploitable.
             </li>
           </ul>
         </div>
@@ -1699,6 +1841,12 @@ cp -R {{REPO_NAME}}/.claude/skills/review-loop ~/.claude/skills/
                 them.
               </li>
               <li>
+                <strong>Automated checks</strong>: every change to this website
+                is tested with axe-core against its WCAG 2.2 AA rules, in light
+                and dark mode at phone and desktop widths, before it is
+                published.
+              </li>
+              <li>
                 <strong>Without JavaScript</strong>: every part of the page,
                 these policies included, can still be read and reached.
               </li>
@@ -1706,9 +1854,9 @@ cp -R {{REPO_NAME}}/.claude/skills/review-loop ~/.claude/skills/
             <h3>Known limitations</h3>
             <ul>
               <li>
-                The widest tables (options, providers and variables) scroll
-                sideways inside their own frame on narrow screens. The frame
-                takes focus, so the arrow keys scroll it.
+                The widest tables (such as options, providers and variables)
+                scroll sideways inside their own frame on narrow screens. The
+                frame takes focus, so the arrow keys scroll it.
               </li>
             </ul>
             <h3>Feedback</h3>
@@ -1737,6 +1885,7 @@ cp -R {{REPO_NAME}}/.claude/skills/review-loop ~/.claude/skills/
           <h2 class="footer-heading">On this page</h2>
           <ul>
             <li><a href="#how">How it works</a></li>
+            <li><a href="#reviews">What it reviews</a></li>
             <li><a href="#security">Security review</a></li>
             <li><a href="#practice">Performance and practice</a></li>
             <li><a href="#versions">Dependency versions</a></li>

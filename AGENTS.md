@@ -26,7 +26,9 @@ Use the terms in [GLOSSARY.md](GLOSSARY.md), and never the words under its _Avoi
 - `site/`: the website (https://review-loop.adrianeyre.co.uk), built with Vite. It lives outside the skill so installing the skill never brings it along.
   - `site/stageshow/` is the Stageshow kit, vendored as published: don't edit or reformat it.
   - `site/brand/` holds the sources for the icons and share image.
-- `.github/workflows/release.yml`: semantic-release, then builds and deploys the website.
+- `.github/workflows/`:
+  - `checks.yml`: runs `pnpm check`, `pnpm site:build` and `pnpm site:a11y` on every pull request, with read-only permissions.
+  - `release.yml`: on `main`, runs `checks.yml`, then semantic-release, then builds and deploys the website. A failing check stops the release and the deployment.
 
 ## Commands
 
@@ -34,13 +36,14 @@ Node 26.15+ and pnpm 12.29+ (`devEngines` fetches them).
 
 ```bash
 pnpm install
-pnpm check            # everything below, as CI would
+pnpm check            # formatting, lint, Python and types; works without Chrome
 pnpm format           # Prettier: write          (pnpm format:check to check)
 pnpm lint             # ESLint, strict and type-checked
 pnpm lint:python      # byte-compiles the skill's scripts
 pnpm site:typecheck   # TypeScript 7 (tsc) over the build, page script and demos
 pnpm site:dev         # serve the website while editing
 pnpm site:build       # build it into site/dist/
+pnpm site:a11y        # build it, then check it against WCAG 2.2 AA with axe-core (needs Chrome)
 pnpm site:images      # re-render the icons and share image (needs Chrome)
 ```
 
@@ -69,6 +72,8 @@ Every script also has `--help`. For example, `python3 .claude/skills/review-loop
   - a pause control for anything that moves;
   - reduced motion respected;
   - the page fully readable without JavaScript.
+
+  `pnpm site:a11y` checks part of this, on every pull request. Check keyboard use, focus and reflow by hand. If you put text on a gradient, add it to `gradientText` in `site/a11y.mts`.
 
   Keep the Accessibility statement in `site/index.html` true.
 

@@ -1,6 +1,6 @@
 {
-  // Type-checks the website's build (site/build.ts, site/seo.ts), which Node
-  // runs directly, and the release's version plugin
+  // Type-checks the website's build (site/build.ts, site/seo.ts) and its
+  // accessibility check (site/a11y.mts), which Node runs directly, and the release's version plugin
   // (.github/release-version.ts). site/tsconfig.json checks the page's script and
   // site/demos/tsconfig.json the demos.
   "extends": "./tsconfig.base.json",
@@ -8,6 +8,7 @@
   "include": [
     "site/build.ts",
     "site/seo.ts",
+    "site/a11y.mts",
     "site/brand/render.mts",
     ".github/release-version.ts"
   ]

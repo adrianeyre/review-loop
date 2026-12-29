@@ -29,6 +29,7 @@ export default defineConfig(
     files: [
       "site/build.ts",
       "site/seo.ts",
+      "site/a11y.mts",
       "site/brand/**/*.mts",
       "eslint.config.js",
       ".github/release-version.ts",

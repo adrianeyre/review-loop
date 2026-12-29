@@ -182,7 +182,29 @@ A provider given as an option outranks a saved model from another provider: with
 
 ## What the reviewer checks
 
-Every round, in this order: **correctness**, **security and vulnerabilities**, breakage, tests, your repo's own standards (read from `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` and its CI workflows), **performance**, **good coding practice** and dependency bumps.
+Every round, the reviewer works through these areas, most important first:
+
+| Area | What it looks for | Can it block approval? |
+| --- | --- | --- |
+| Correctness | Whether the change does what the PR says; logic errors, edge cases, unhandled errors and race conditions. | Yes |
+| Security and vulnerabilities | Injection, missing authorisation, committed secrets, vulnerable packages and more, on every PR. | Yes, when exploitable, or for a committed secret |
+| Breakage | Existing callers, types, config and data contracts, and CI checks the change makes fail. | Yes |
+| Tests | New behaviour or fixes without tests, where the repository tests comparable code; security fixes without a test. | Yes, when a required test is missing |
+| The repository's own standards | Breaches of the standards digest: the rules in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` and CI. | Only rules tagged blocking |
+| Performance | Repeated queries, slow algorithms, blocking work, growing memory and missing caching. | Never |
+| Good coding practice | Unclear names, duplication, dead code, swallowed errors, bypassed types and tangled structure. | Never |
+| Dependency bumps | Breaking changes that affect how the repository uses the package, and known vulnerabilities. | Yes, when a bump breaks something or adds an exploitable vulnerability |
+
+Each finding is one of two kinds:
+
+- **`must-fix`** blocks approval. While one is open, the verdict is changes requested.
+- **`nit`**, short for nitpick, doesn't. It's a small improvement to take or leave.
+
+What the reviewer reads: the PR's title, description and diff, the changed files in full where they fit, CI results, the standards digest (a short summary of your repo's own rules) and earlier review threads with the coder's replies.
+
+What it doesn't do: it doesn't run the code, and it doesn't replace dedicated scanning or a human review of sensitive changes.
+
+The separate `📦 Dependency versions` comment ([below](#outdated-packages-and-actions)) comes from the script, not the reviewer, and never affects the verdict.
 
 ### Security and vulnerability review
 
@@ -211,7 +233,7 @@ The review is a strong extra pair of eyes, not a replacement for a dedicated sca
 
 The reviewer also looks for:
 
-- **Performance**: a query or API call per item in a loop, missing pagination, slow algorithms on data that grows, async calls that could run together, blocking work, memory that's never released, repeated work and heavy front-end changes.
+- **Performance**: a query or API call per item in a loop, missing pagination, slow algorithms on data that grows, async calls that could run together, blocking work, memory that's never released, repeated work, heavy front-end changes and missing caching in CI.
 - **Good coding practice**: unclear names, duplication, dead code, swallowed errors, bypassed types and tangled structure.
 
 These findings are titled `Performance: …` or `Best practice: …`. **They never block approval**: the script always posts them as `[nit]`, whatever the model says. When the reviewer requests changes for another reason, the coder also fixes the cheap, safe ones and replies to the rest. A real bug or breakage is still raised as one, and can be must-fix.

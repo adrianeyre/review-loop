@@ -117,7 +117,7 @@ function closeButton(): HTMLButtonElement {
 const toggle = document.querySelector<HTMLButtonElement>(".menu-toggle");
 const nav = document.getElementById("site-nav");
 if (toggle !== null && nav !== null) {
-  const phone = matchMedia("(max-width: 52rem)");
+  const phone = matchMedia("(max-width: 65rem)");
   const isOpen = () => nav.classList.contains("is-open");
   const setOpen = (open: boolean) => {
     nav.classList.toggle("is-open", open);
